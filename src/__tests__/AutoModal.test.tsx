@@ -22,6 +22,7 @@ describe('AutoModal PDF tile integration', () => {
     onAutoTimeline: jest.fn(),
     onImportMD: jest.fn(),
     onImportDocx: jest.fn(),
+    onTransferMD: jest.fn(),
     onClose: jest.fn(),
   };
 
@@ -75,5 +76,20 @@ describe('AutoModal PDF tile integration', () => {
 
     expect(screen.queryByText('templates.import_pdf')).not.toBeInTheDocument();
     expect(screen.queryByText('templates.import_pdf_desc')).not.toBeInTheDocument();
+  });
+
+  it('renders the Studio tile and calls onStudio when clicked', () => {
+    const onStudio = jest.fn();
+    const onClose = jest.fn();
+    render(<AutoModal {...baseProps} onClose={onClose} onStudio={onStudio} />);
+
+    const tile = screen.getByText('auto_generate.studio').closest('button')!;
+    expect(tile).toBeInTheDocument();
+    expect(screen.getByText('auto_generate.studio_desc')).toBeInTheDocument();
+
+    fireEvent.click(tile);
+
+    expect(onStudio).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

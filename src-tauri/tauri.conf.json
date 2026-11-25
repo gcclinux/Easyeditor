@@ -15,8 +15,8 @@
         "title": "EasyEditor",
         "width": 1850,
         "height": 900,
-        "minWidth": 800,
-        "minHeight": 600,
+        "minWidth": 640,
+        "minHeight": 360,
         "resizable": true,
         "fullscreen": false,
         "devtools": true

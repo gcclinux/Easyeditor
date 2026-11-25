@@ -1,5 +1,5 @@
 import React from 'react';
-import { FaBolt, FaTable, FaProjectDiagram, FaFileImport, FaTimes, FaStream, FaFileWord, FaFilePdf } from 'react-icons/fa';
+import { FaBolt, FaTable, FaProjectDiagram, FaFileImport, FaTimes, FaStream, FaFileWord, FaFilePdf, FaVideo } from 'react-icons/fa';
 import { useLanguage } from '../i18n/LanguageContext';
 import useEscapeKey from '../utils/useEscapeKey';
 import './autoModal.css';
@@ -12,6 +12,7 @@ type Props = {
     onImportDocx: () => void;
     onImportPdf?: () => void;
     onTransferMD: () => void;
+    onStudio?: () => void;
     onClose: () => void;
 };
 
@@ -23,6 +24,7 @@ export default function AutoModal({
     onImportDocx,
     onImportPdf,
     onTransferMD,
+    onStudio,
     onClose
 }: Props) {
     const { t } = useLanguage();
@@ -101,6 +103,12 @@ export default function AutoModal({
                             t('auto_generate.transfer_md') || 'Transfer MD',
                             t('auto_generate.transfer_md_desc') || 'Copy MD files between local and cloud',
                             onTransferMD
+                        )}
+                        {onStudio && renderTile(
+                            <FaVideo />,
+                            t('auto_generate.studio') || 'Studio',
+                            t('auto_generate.studio_desc') || 'Window size, clean view & screenshot',
+                            onStudio
                         )}
                     </div>
                 </div>

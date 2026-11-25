@@ -1,0 +1,300 @@
+.modal-content.studio-modal {
+    min-width: 470px;
+    max-width: 580px;
+    width: 92vw;
+    padding: 18px 22px;
+    align-items: stretch;
+}
+
+.studio-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.studio-header h2 {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+}
+
+.studio-current-badge {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-card);
+    color: var(--color-text-muted);
+    white-space: nowrap;
+}
+
+.studio-desktop-notice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    border-radius: 6px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-card);
+    font-size: 12px;
+    text-align: left;
+}
+
+.studio-section {
+    width: 100%;
+    margin-bottom: 12px;
+}
+
+.studio-preset {
+    position: relative;
+}
+
+.studio-preset.active {
+    border-color: var(--color-text-modal, #ffffff);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3);
+}
+
+.studio-preset:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.studio-screen-tag {
+    margin-top: 4px;
+    font-size: 9px;
+    padding: 1px 6px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid var(--border-card);
+}
+
+.studio-custom-section {
+    width: 100%;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    border-radius: 6px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-card);
+    box-sizing: border-box;
+}
+
+.studio-custom-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    align-items: end;
+}
+
+.studio-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-align: left;
+}
+
+.studio-field label {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.studio-field input {
+    width: 100%;
+    height: 36px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border-input);
+    background-color: var(--bg-input);
+    color: var(--color-text-modal, #ffffff);
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.studio-field input:focus {
+    outline: none;
+    border-color: var(--focus-border);
+}
+
+.studio-field input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.studio-ratio-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.modal-content.studio-modal .studio-ratio-btn {
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 6px;
+    border: 2px solid var(--border-card);
+    background-color: var(--bg-input);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.modal-content.studio-modal .studio-ratio-btn:hover:not(:disabled) {
+    border-color: var(--btn-menu-gradient-start);
+    background-color: var(--bg-dropdown-hover);
+}
+
+.modal-content.studio-modal .studio-ratio-btn.active {
+    background-color: var(--btn-primary);
+    border-color: var(--btn-menu-gradient-start);
+    box-shadow: 0 0 0 1px var(--border-card);
+}
+
+.modal-content.studio-modal .studio-ratio-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.studio-preview-row {
+    margin-top: 10px;
+    font-size: 12px;
+    text-align: left;
+}
+
+.studio-validation-error {
+    opacity: 0.85;
+    font-style: italic;
+}
+
+.studio-tools-section {
+    width: 100%;
+    margin-bottom: 4px;
+}
+
+.studio-tools-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+.studio-tool-tile {
+    min-height: 76px;
+}
+
+.studio-tool-tile.studio-tool-active {
+    border-color: var(--btn-menu-gradient-start);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25);
+}
+
+.studio-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-card);
+}
+
+.modal-content.studio-modal .studio-apply-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background-color: var(--btn-primary);
+}
+
+.modal-content.studio-modal .studio-apply-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* Clean Studio View mode: hide only the top & bottom toolbar rows, keeping editor & preview visible */
+.container.studio-clean-mode .menubar {
+    padding: 8px 0;
+    gap: 0;
+    height: 100vh;
+    box-sizing: border-box;
+    align-items: stretch;
+}
+
+.container.studio-clean-mode .menubar > .dropdown-container,
+.container.studio-clean-mode .menubar > .fixed-menubar-btn,
+.container.studio-clean-mode .menubar > .git-status-indicator,
+.container.studio-clean-mode .menubar > .menubar-bottom,
+.container.studio-clean-mode .menubar > p {
+    display: none !important;
+}
+
+.container.studio-clean-mode .editor-preview-container-parallel,
+.container.studio-clean-mode .editor-preview-container-horizontal {
+    flex: 1;
+    height: calc(100vh - 16px);
+}
+
+.container.studio-clean-mode .textarea-parallel,
+.container.studio-clean-mode .preview-parallel,
+.container.studio-clean-mode .textarea-horizontal-full,
+.container.studio-clean-mode .preview-horizontal-full {
+    height: calc(100vh - 20px) !important;
+}
+
+.container.studio-clean-mode .textarea-horizontal,
+.container.studio-clean-mode .preview-horizontal {
+    height: calc(50vh - 12px) !important;
+}
+
+/* Floating bar during Clean Studio View (ignored by html2canvas screenshots) */
+.studio-floating-pill {
+    position: fixed;
+    bottom: 14px;
+    right: 16px;
+    z-index: 950;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    border-radius: 999px;
+    background: var(--bg-modal);
+    border: 1px solid var(--border-card);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    opacity: 0.9;
+    transition: opacity 0.2s ease;
+}
+
+.studio-floating-pill:hover,
+.studio-floating-pill:focus-within {
+    opacity: 1;
+}
+
+.studio-floating-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-card);
+    background-color: var(--btn-primary);
+    color: var(--color-text-button, #ffffff);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.studio-floating-btn:hover {
+    opacity: 0.9;
+}
+
+@media (max-width: 520px) {
+    .modal-content.studio-modal {
+        min-width: unset;
+    }
+
+    .studio-custom-row,
+    .studio-tools-grid {
+        grid-template-columns: 1fr;
+    }
+}

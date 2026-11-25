@@ -11,7 +11,9 @@ import {
   FaCodeBranch,
   FaRobot,
   FaUsers,
-  FaHeart
+  FaHeart,
+  FaCamera,
+  FaEye
 } from 'react-icons/fa';
 import { VscSymbolKeyword } from "react-icons/vsc";
 import { GoTasklist } from "react-icons/go";
@@ -114,6 +116,8 @@ import FeaturesModal from './components/FeaturesModal';
 import ThemeModal from './components/ThemeModal';
 import ImportThemeModal from './components/ImportThemeModal';
 import TransferMDModal from './components/TransferMDModal';
+import StudioModal from './components/StudioModal';
+import { captureStudioScreenshot } from './utils/studio';
 
 import { decryptFile } from './cryptoHandler';
 import PasswordModal from './components/PasswordModal';
@@ -207,6 +211,8 @@ const App = () => {
   const [showExportModal, setShowExportModal] = useState(false);
   const [showTemplatesModal, setShowTemplatesModal] = useState(false);
   const [showTransferMDModal, setShowTransferMDModal] = useState(false);
+  const [showStudioModal, setShowStudioModal] = useState(false);
+  const [studioCleanMode, setStudioCleanMode] = useState(false);
   const [showFileModal, setShowFileModal] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [apiOpen, setApiOpen] = useState(false);
@@ -2622,8 +2628,26 @@ const App = () => {
     insertUMLLLMTrainingDiagram(textareaRef, editorContent, setEditorContent, cursorPositionRef);
   };
 
+  const handleStudioScreenshot = async () => {
+    try {
+      const result = await captureStudioScreenshot();
+      if (result.status === 'saved') {
+        const template = t('studio.toast_screenshot_saved', 'Screenshot saved ({{width}}×{{height}})');
+        showToast(
+          template
+            .replace('{{width}}', String(result.width))
+            .replace('{{height}}', String(result.height)),
+          'success'
+        );
+      }
+    } catch (error) {
+      console.error('Studio screenshot failed:', error);
+      showToast(t('studio.toast_screenshot_error', 'Failed to capture screenshot'), 'error');
+    }
+  };
+
   return (
-    <div className="container">
+    <div className={`container${studioCleanMode ? ' studio-clean-mode' : ''}`}>
       <div className="menubar">
         <div className="dropdown-container">
           <button
@@ -2935,6 +2959,7 @@ const App = () => {
               onImportDocx={handleImportDocx}
               onImportPdf={handleImportPdf}
               onTransferMD={() => { setShowAutoModal(false); setShowTransferMDModal(true); }}
+              onStudio={() => { setShowAutoModal(false); setShowStudioModal(true); }}
               onClose={() => setShowAutoModal(false)}
             />
           )
@@ -2943,6 +2968,34 @@ const App = () => {
           isOpen={showTransferMDModal}
           onClose={() => setShowTransferMDModal(false)}
         />
+        <StudioModal
+          isOpen={showStudioModal}
+          onClose={() => setShowStudioModal(false)}
+          cleanStudioView={studioCleanMode}
+          onToggleCleanStudioView={() => setStudioCleanMode((prev) => !prev)}
+          onCaptureScreenshot={handleStudioScreenshot}
+          onNotify={showToast}
+        />
+        {studioCleanMode && (
+          <div className="studio-floating-pill" data-html2canvas-ignore="true">
+            <button
+              type="button"
+              className="studio-floating-btn"
+              onClick={handleStudioScreenshot}
+              title={t('studio.screenshot_btn', 'Take Screenshot (PNG)')}
+            >
+              <FaCamera /> {t('studio.screenshot_short', 'Screenshot')}
+            </button>
+            <button
+              type="button"
+              className="studio-floating-btn"
+              onClick={() => setStudioCleanMode(false)}
+              title={t('studio.exit_clean_view', 'Exit Clean View')}
+            >
+              <FaEye /> {t('studio.exit_clean_view', 'Exit Clean View')}
+            </button>
+          </div>
+        )}
         {
           showTemplatesModal && (
             <TemplatesModal
