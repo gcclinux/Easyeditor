@@ -81,6 +81,9 @@
     "footnotes": "Footnotes",
     "auto": "Extra"
   },
+  "symbols": {
+    "shortcodes": "Shortcodes (GFM)"
+  },
   "headers": {
     "h1": "Header 1",
     "h1_desc": "# Header 1",
@@ -106,6 +109,20 @@
     "italic_desc": "*Italic*",
     "strike": "Strike",
     "strike_desc": "~~Strike~~",
+    "mark": "Highlight",
+    "mark_desc": "<mark>marked</mark>",
+    "kbd": "Keyboard",
+    "kbd_desc": "<kbd>Ctrl</kbd>",
+    "sub": "Subscript",
+    "sub_desc": "H<sub>2</sub>O",
+    "sup": "Superscript",
+    "sup_desc": "x<sup>2</sup>",
+    "underline": "Underline",
+    "underline_desc": "<u>underlined</u>",
+    "small": "Small text",
+    "small_desc": "<small>fine print</small>",
+    "abbr": "Abbreviation",
+    "abbr_desc": "<abbr title=\"HyperText Markup Language\">HTML</abbr>",
     "newline": "NewLine",
     "newline_desc": "Line 2 (two spaces + Enter)",
     "clear_text": "Clear Text",

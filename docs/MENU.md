@@ -11,6 +11,8 @@ This document outlines the complete menu hierarchy and feature entries available
 - **Open Markdown** (`Open markdown .md file`)
 - **Open TXT** (`Open plain text .txt file`)
 - **Open Encrypted** (`Open encrypted .sstp file`)
+- **Save** (`Save current file`)
+- **Save As** (`Save As Markdown`)
 - **Select Theme** (`Choose color scheme`)
 - **Select Language** (`Choose interface language`)
 - **License** (`Check license status & activation`)
@@ -75,6 +77,14 @@ This document outlines the complete menu hierarchy and feature entries available
 - **Bold** (`**Bold Text**`)
 - **Italic** (`*Italic Text*`)
 - **Strikethrough** (`~~Strikethrough~~`)
+- **Highlight** (`<mark>marked</mark>`)
+- **Keyboard** (`<kbd>Ctrl</kbd>`)
+- **Subscript** (`H<sub>2</sub>O`)
+- **Superscript** (`x<sup>2</sup>`)
+- **Underline** (`<u>underlined</u>`)
+- **Small text** (`<small>fine print</small>`)
+- **Abbreviation** (`<abbr title="HyperText Markup Language">HTML</abbr>`)
+- HTML formatting buttons wrap selected text, or insert the example when no text is selected. Edit the abbreviation's `title` to provide its full meaning.
 - **CodeLine** (`Inline code snippet`)
 - **CodeBlock** (`Code block with language highlighting`)
 - **NewLine** (`Insert line break`)
@@ -131,6 +141,7 @@ This document outlines the complete menu hierarchy and feature entries available
 - **Greek Letters** (`α, β, γ, δ, λ, μ, σ, ω`)
 - **Currency Symbols** (`$, €, £, ¥, ₹, ₿`)
 - **Punctuation & Special** (`©, ®, ™, •, ̵, °`)
+- **Shortcodes (GFM)** (`:rocket:`, `:sparkles:`, `:tada:` and more): insert emoji shortcodes into the editor.
 
 ### 🎭 Icons
 - **FontAwesome Icons** (`Insert FontAwesome icon syntax`)

@@ -81,6 +81,9 @@
     "footnotes": "Notas de rodapé",
     "auto": "Extra"
   },
+  "symbols": {
+    "shortcodes": "Códigos curtos (GFM)"
+  },
   "headers": {
     "h1": "Cabeçalho 1",
     "h1_desc": "# Cabeçalho 1",
@@ -106,6 +109,20 @@
     "italic_desc": "*Itálico*",
     "strike": "Tachado",
     "strike_desc": "~~Tachado~~",
+    "mark": "Destaque",
+    "mark_desc": "<mark>marked</mark>",
+    "kbd": "Teclado",
+    "kbd_desc": "<kbd>Ctrl</kbd>",
+    "sub": "Subscrito",
+    "sub_desc": "H<sub>2</sub>O",
+    "sup": "Sobrescrito",
+    "sup_desc": "x<sup>2</sup>",
+    "underline": "Sublinhado",
+    "underline_desc": "<u>underlined</u>",
+    "small": "Texto pequeno",
+    "small_desc": "<small>fine print</small>",
+    "abbr": "Abreviação",
+    "abbr_desc": "<abbr title=\"HyperText Markup Language\">HTML</abbr>",
     "newline": "Nova Linha",
     "newline_desc": "Linha 2 (dois espaços + Enter)",
     "clear_text": "Texto Limpo",

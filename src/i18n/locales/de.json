@@ -81,6 +81,9 @@
     "footnotes": "Fußnoten",
     "auto": "Extra"
   },
+  "symbols": {
+    "shortcodes": "Kurzbefehle (GFM)"
+  },
   "headers": {
     "h1": "Überschrift 1",
     "h1_desc": "# Überschrift 1",
@@ -106,6 +109,20 @@
     "italic_desc": "*Kursiv*",
     "strike": "Durchgestrichen",
     "strike_desc": "~~Durchgestrichen~~",
+    "mark": "Markieren",
+    "mark_desc": "<mark>marked</mark>",
+    "kbd": "Tastatur",
+    "kbd_desc": "<kbd>Ctrl</kbd>",
+    "sub": "Tiefgestellt",
+    "sub_desc": "H<sub>2</sub>O",
+    "sup": "Hochgestellt",
+    "sup_desc": "x<sup>2</sup>",
+    "underline": "Unterstrichen",
+    "underline_desc": "<u>underlined</u>",
+    "small": "Kleiner Text",
+    "small_desc": "<small>fine print</small>",
+    "abbr": "Abkürzung",
+    "abbr_desc": "<abbr title=\"HyperText Markup Language\">HTML</abbr>",
     "newline": "Neue Zeile",
     "newline_desc": "Zeile 2 (zwei Leerzeichen + Enter)",
     "clear_text": "Klartext",

@@ -17,6 +17,19 @@ const SYMBOLS = [
     '⇄', '⇅', '⇆', '⇈', '⇉', '⇊', '⇐', '⇑', '⇒', '⇓'
 ];
 
+const SHORTCODES = [
+    { code: ':rocket:', emoji: '🚀' },
+    { code: ':sparkles:', emoji: '✨' },
+    { code: ':tada:', emoji: '🎉' },
+    { code: ':fire:', emoji: '🔥' },
+    { code: ':star:', emoji: '⭐' },
+    { code: ':bulb:', emoji: '💡' },
+    { code: ':heart:', emoji: '❤️' },
+    { code: ':bug:', emoji: '🐛' },
+    { code: ':eyes:', emoji: '👀' },
+    { code: ':wave:', emoji: '👋' },
+];
+
 export default function SymbolsModal({
     onInsertSymbol,
     onClose
@@ -43,6 +56,26 @@ export default function SymbolsModal({
                         >
                             <span className="symbols-tile-content">{symbol}</span>
                         </div>
+                    ))}
+                </div>
+
+                <h3 className="symbols-section-title">{t('symbols.shortcodes')}</h3>
+                <div className="symbols-tiles-grid">
+                    {SHORTCODES.map(({ code, emoji }) => (
+                        <button
+                            key={code}
+                            type="button"
+                            className="symbols-tile symbols-shortcode-tile"
+                            title={code}
+                            aria-label={code}
+                            onClick={() => {
+                                onInsertSymbol(code);
+                                onClose();
+                            }}
+                        >
+                            <span className="symbols-tile-content" aria-hidden="true">{emoji}</span>
+                            <span className="symbols-shortcode-label" aria-hidden="true">{code}</span>
+                        </button>
                     ))}
                 </div>
 

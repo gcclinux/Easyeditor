@@ -84,7 +84,9 @@ import {
   insertIndent2Syntax,
   insertNewLineSyntax,
   insertBlockquoteSyntax,
-  insertStrikethroughSyntax
+  insertStrikethroughSyntax,
+  insertHtmlFormatting,
+  type HtmlFormattingTag
 } from './insertMarkdown.ts';
 import TextareaComponent from './components/TextareaComponent.tsx';
 import PreviewComponent from './components/PreviewComponent.tsx';
@@ -761,6 +763,10 @@ const App = () => {
   // insertStrikethroughSyntax function inserts a strikethrough syntax for Markdown
   const handlerStrikethroughSyntax = () => {
     insertStrikethroughSyntax(textareaRef, editorContent, setEditorContent, cursorPositionRef);
+  };
+
+  const handleHtmlFormatting = (tag: HtmlFormattingTag) => {
+    insertHtmlFormatting(textareaRef, editorContent, setEditorContent, cursorPositionRef, tag);
   };
 
   //TODO
@@ -2904,6 +2910,7 @@ const App = () => {
               onBold={handleBoldSyntax}
               onItalic={handlerItalicSyntax}
               onStrike={handlerStrikethroughSyntax}
+              onHtmlFormatting={handleHtmlFormatting}
               onCodeLine={handlerinsertCodeSyntax}
               onCodeBlock={handlerinsertBlockCodeSyntax}
               onNewLine={handleNewLineSyntax}

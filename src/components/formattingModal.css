@@ -1,5 +1,5 @@
 .formatting-modal {
-    min-width: 400px;
+    min-width: 0;
     max-width: 540px;
     padding: 16px 20px;
     height: auto;
@@ -41,8 +41,8 @@
 
 .formatting-tiles-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
 }
 
 .formatting-tile {
@@ -50,13 +50,13 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 14px 10px;
+    padding: 8px 5px;
     background: var(--bg-card);
     border: 2px solid var(--border-card);
     border-radius: 6px;
     cursor: pointer;
     transition: all 0.2s ease;
-    min-height: 80px;
+    min-height: 70px;
 }
 
 .formatting-tile:hover {
@@ -71,8 +71,8 @@
 }
 
 .formatting-tile-icon {
-    font-size: 22px;
-    margin-bottom: 6px;
+    font-size: 18px;
+    margin-bottom: 3px;
     color: var(--btn-menu-gradient-start);
 }
 
@@ -90,6 +90,13 @@
     color: var(--color-text-muted);
     text-align: center;
     font-style: italic;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+    .formatting-tiles-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 /* Modal actions */

@@ -1,8 +1,9 @@
 import React from 'react';
-import { FaBold, FaItalic, FaStrikethrough, FaCode, FaFileCode, FaLevelDownAlt, FaTimes, FaFont, FaEraser } from 'react-icons/fa';
+import { FaBold, FaItalic, FaStrikethrough, FaCode, FaFileCode, FaLevelDownAlt, FaTimes, FaFont, FaEraser, FaHighlighter, FaKeyboard, FaSubscript, FaSuperscript, FaUnderline, FaTextHeight, FaInfoCircle } from 'react-icons/fa';
 import { LuHeading1, LuHeading2, LuHeading3, LuHeading4, LuHeading5, LuHeading6 } from "react-icons/lu";
 import { useLanguage } from '../i18n/LanguageContext';
 import useEscapeKey from '../utils/useEscapeKey';
+import type { HtmlFormattingTag } from '../insertMarkdown';
 import './formattingModal.css';
 
 type Props = {
@@ -17,6 +18,7 @@ type Props = {
     onBold: () => void;
     onItalic: () => void;
     onStrike: () => void;
+    onHtmlFormatting: (tag: HtmlFormattingTag) => void;
     onNewLine: () => void;
     onClearText: () => void;
     onClose: () => void;
@@ -34,6 +36,7 @@ export default function FormattingModal({
     onBold,
     onItalic,
     onStrike,
+    onHtmlFormatting,
     onNewLine,
     onClearText,
     onClose
@@ -83,6 +86,13 @@ export default function FormattingModal({
                         {renderTile(<FaBold />, 'format.bold', 'format.bold_desc', onBold)}
                         {renderTile(<FaItalic />, 'format.italic', 'format.italic_desc', onItalic)}
                         {renderTile(<FaStrikethrough />, 'format.strike', 'format.strike_desc', onStrike)}
+                        {renderTile(<FaHighlighter />, 'format.mark', 'format.mark_desc', () => onHtmlFormatting('mark'))}
+                        {renderTile(<FaKeyboard />, 'format.kbd', 'format.kbd_desc', () => onHtmlFormatting('kbd'))}
+                        {renderTile(<FaSubscript />, 'format.sub', 'format.sub_desc', () => onHtmlFormatting('sub'))}
+                        {renderTile(<FaSuperscript />, 'format.sup', 'format.sup_desc', () => onHtmlFormatting('sup'))}
+                        {renderTile(<FaUnderline />, 'format.underline', 'format.underline_desc', () => onHtmlFormatting('u'))}
+                        {renderTile(<FaTextHeight />, 'format.small', 'format.small_desc', () => onHtmlFormatting('small'))}
+                        {renderTile(<FaInfoCircle />, 'format.abbr', 'format.abbr_desc', () => onHtmlFormatting('abbr'))}
                         {renderTile(<FaCode />, 'format.codeline', 'format.codeline_desc', onCodeLine)}
                         {renderTile(<FaFileCode />, 'format.codeblock', 'format.codeblock_desc', onCodeBlock)}
                         {renderTile(<FaLevelDownAlt />, 'format.newline', 'format.newline_desc', onNewLine)}

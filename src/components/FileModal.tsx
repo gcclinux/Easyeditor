@@ -1,5 +1,5 @@
 import React from 'react';
-import { FaFileImport, FaGithub, FaPalette, FaGlobe, FaInfoCircle, FaTimes, FaFileAlt, FaLeaf, FaCog, FaHeart } from 'react-icons/fa';
+import { FaFileImport, FaGithub, FaPalette, FaGlobe, FaInfoCircle, FaTimes, FaFileAlt, FaLeaf, FaCog, FaHeart, FaSave } from 'react-icons/fa';
 import { GrDocumentText } from 'react-icons/gr';
 import { BsFileEarmarkLockFill } from "react-icons/bs";
 import { useLanguage } from '../i18n/LanguageContext';
@@ -29,6 +29,8 @@ export default function FileModal({
     onOpenMarkdown,
     onOpenTxt,
     onOpenEncrypted,
+    onSave,
+    onSaveAs,
     onSupport,
     onDonate,
     onSelectTheme,
@@ -98,11 +100,13 @@ export default function FileModal({
                 {/* File Operations */}
                 <div className="file-tiles-section">
                     <div className="file-tiles-section-title">{t('menu.open_save')}</div>
-                    <div className="file-tiles-grid">
+                    <div className="file-tiles-grid file-operations-grid">
                         {renderTile(<GrDocumentText />, 'menu.new_file', 'menu.new_file_desc', onNewFile)}
                         {renderTile(<FaFileImport />, 'menu.open_markdown', 'menu.open_markdown_desc', onOpenMarkdown)}
                         {renderTile(<FaFileAlt />, 'menu.open_txt', 'menu.open_txt_desc', onOpenTxt)}
                         {renderTile(<BsFileEarmarkLockFill />, 'menu.open_encrypted', 'menu.open_encrypted_desc', onOpenEncrypted)}
+                        {onSave && renderTile(<FaSave />, 'menu.save', 'menu.save_desc', onSave)}
+                        {onSaveAs && renderTile(<FaSave />, 'menu.save_as', 'menu.save_as_desc', onSaveAs)}
                     </div>
                 </div>
 

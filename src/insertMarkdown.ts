@@ -2,6 +2,37 @@ interface TextAreaRef {
     current: HTMLTextAreaElement | null;
   }
 
+export type HtmlFormattingTag = 'mark' | 'kbd' | 'sub' | 'sup' | 'u' | 'small' | 'abbr';
+
+const htmlFormattingExamples: Record<HtmlFormattingTag, string> = {
+  mark: '<mark>marked</mark>',
+  kbd: '<kbd>Ctrl</kbd>',
+  sub: 'H<sub>2</sub>O',
+  sup: 'x<sup>2</sup>',
+  u: '<u>underlined</u>',
+  small: '<small>fine print</small>',
+  abbr: '<abbr title="HyperText Markup Language">HTML</abbr>',
+};
+
+export const insertHtmlFormatting = (
+  textareaRef: TextAreaRef,
+  editorContent: string,
+  setEditorContent: (content: string) => void,
+  cursorPositionRef: React.MutableRefObject<number>,
+  tag: HtmlFormattingTag
+) => {
+  if (textareaRef.current) {
+    const { selectionStart: start, selectionEnd: end } = textareaRef.current;
+    const selectedText = editorContent.substring(start, end);
+    const openingTag = tag === 'abbr' ? '<abbr title="Full meaning">' : `<${tag}>`;
+    const text = selectedText
+      ? `${openingTag}${selectedText}</${tag}>`
+      : htmlFormattingExamples[tag];
+    setEditorContent(editorContent.substring(0, start) + text + editorContent.substring(end));
+    cursorPositionRef.current = start + text.length;
+  }
+};
+
 // insertItalicSyntax function inserts an italic syntax for Markdown
 export const insertItalicSyntax = (
   textareaRef: TextAreaRef,

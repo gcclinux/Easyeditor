@@ -55,6 +55,30 @@
     color: var(--color-text-primary);
 }
 
+.symbols-section-title {
+    border-top: 1px solid var(--border-card);
+    padding-top: 12px;
+    margin: 0 0 10px;
+    font-size: 13px;
+    color: var(--color-text-primary);
+}
+
+.symbols-modal .symbols-shortcode-tile {
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px 2px;
+    background: var(--bg-card);
+}
+
+.symbols-modal .symbols-shortcode-tile:hover {
+    background: var(--bg-button-hover);
+}
+
+.symbols-shortcode-label {
+    font-size: 9px;
+    color: var(--color-text-primary);
+}
+
 /* Modal actions */
 .symbols-modal .modal-actions {
     margin-top: 12px;

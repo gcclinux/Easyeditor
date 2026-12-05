@@ -81,6 +81,9 @@
     "footnotes": "Voetnoten",
     "auto": "Extra"
   },
+  "symbols": {
+    "shortcodes": "Shortcodes (GFM)"
+  },
   "headers": {
     "h1": "Kop 1",
     "h1_desc": "# Kop 1",
@@ -106,6 +109,20 @@
     "italic_desc": "*Cursief*",
     "strike": "Doorhalen",
     "strike_desc": "~~Doorhalen~~",
+    "mark": "Markeren",
+    "mark_desc": "<mark>marked</mark>",
+    "kbd": "Toetsenbord",
+    "kbd_desc": "<kbd>Ctrl</kbd>",
+    "sub": "Subscript",
+    "sub_desc": "H<sub>2</sub>O",
+    "sup": "Superscript",
+    "sup_desc": "x<sup>2</sup>",
+    "underline": "Onderstrepen",
+    "underline_desc": "<u>underlined</u>",
+    "small": "Kleine tekst",
+    "small_desc": "<small>fine print</small>",
+    "abbr": "Afkorting",
+    "abbr_desc": "<abbr title=\"HyperText Markup Language\">HTML</abbr>",
     "newline": "Nieuwe Regel",
     "newline_desc": "Regel 2 (twee spaties + Enter)",
     "clear_text": "Platte Tekst",
