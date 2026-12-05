@@ -165,7 +165,10 @@ html,
 .preview-parallel hr,
 .preview-horizontal-full hr {
   border: none;
-  border-top: 1px solid var(--border-dark);
+  color: inherit;
+  border-top: 1px solid currentColor;
+  opacity: 0.45;
+  height: 0;
   margin: 1.5em 0;
   width: 100%;
 }

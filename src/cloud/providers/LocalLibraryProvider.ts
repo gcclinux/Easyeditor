@@ -629,6 +629,10 @@ export class LocalLibraryProvider implements CloudProvider {
   }
 
   async uploadFile(folderId: string, fileName: string, content: string | Uint8Array): Promise<ExtendedCloudFile> {
+    // Names like "2.6.0-updates" have no real extension and would be skipped when listing
+    if (!/\.(md|markdown|txt|sstp)$/i.test(fileName)) {
+      fileName = `${fileName}.md`;
+    }
     const textContent = typeof content === 'string' ? content : new TextDecoder().decode(content);
 
     // folderId specifies target libraryId or default

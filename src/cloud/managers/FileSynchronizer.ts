@@ -85,7 +85,7 @@ export class FileSynchronizer {
       // Ideally we should have a separate 'uploadFile' method that is generic.
       // For now, let's relax the .md check if it's not string or if filename already has extension
       let normalizedFileName = fileName;
-      if (typeof content === 'string' && !fileName.includes('.')) {
+      if (typeof content === 'string' && !/\.(md|markdown|txt)$/i.test(fileName)) {
         normalizedFileName = `${fileName}.md`;
       }
 

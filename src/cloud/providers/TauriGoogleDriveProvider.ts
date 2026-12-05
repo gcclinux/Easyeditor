@@ -364,7 +364,7 @@ export class TauriGoogleDriveProvider implements CloudProvider {
       const mimeType = isBinary ? 'application/octet-stream' : 'text/markdown';
       let finalFileName = fileName;
 
-      if (!isBinary && !fileName.includes('.')) {
+      if (!isBinary && !/\.(md|markdown|txt)$/i.test(fileName)) {
         finalFileName = `${fileName}.md`;
       }
 

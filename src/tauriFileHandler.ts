@@ -246,8 +246,9 @@ export const handleTauriSaveAs = async (
     });
 
     if (typeof result === 'string') {
-      const success = await writeFileContent(result, content);
-      return success ? result : null;
+      const finalPath = /\.(md|markdown|txt)$/i.test(result) ? result : `${result}.md`;
+      const success = await writeFileContent(finalPath, content);
+      return success ? finalPath : null;
     }
     return null;
   } catch (error) {
