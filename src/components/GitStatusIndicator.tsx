@@ -6,7 +6,7 @@ interface GitStatusIndicatorProps {
   isActive: boolean;
   branchName?: string;
   modifiedCount?: number;
-  status?: 'clean' | 'modified' | 'conflict';
+  status?: 'clean' | 'modified' | 'conflict' | 'unknown';
 }
 
 const GitStatusIndicator: React.FC<GitStatusIndicatorProps> = ({
@@ -41,7 +41,7 @@ const GitStatusIndicator: React.FC<GitStatusIndicatorProps> = ({
       case 'conflict':
         return 'Conflicts detected';
       default:
-        return 'Unknown';
+        return 'Status unavailable';
     }
   };
 

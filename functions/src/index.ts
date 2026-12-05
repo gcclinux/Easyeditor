@@ -1,6 +1,8 @@
 import { onRequest } from "firebase-functions/v2/https";
 import { defineSecret } from "firebase-functions/params";
 
+export { cleanupEasyTeamRooms } from './easyTeamCleanup';
+
 const boxClientId = defineSecret("BOX_CLIENT_ID");
 const boxClientSecret = defineSecret("BOX_CLIENT_SECRET");
 

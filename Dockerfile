@@ -1,6 +1,9 @@
 FROM node:20-bullseye-slim AS builder
 WORKDIR /build
 
+ARG VITE_EASYEDITOR_FIREBASE_API_KEY
+ARG VITE_EASYEDITOR_FIREBASE_APP_ID
+
 # Cache package install
 COPY package.json package-lock.json* ./
 RUN npm ci --silent

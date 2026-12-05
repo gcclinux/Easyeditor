@@ -338,7 +338,7 @@
     "feat_cloud_title": "Cloudsynchronisatie",
     "feat_cloud_desc": "Naadloze synchronisatie met Google Drive, OneDrive, Dropbox en Box. Houd je documenten toegankelijk op al je apparaten.",
     "feat_easyteam_title": "EasyTeam",
-    "feat_easyteam_desc": "Kortstondige end-to-end versleutelde teamchat. Deel een sleutel van 6 tekens en communiceer in realtime met Markdown-ondersteuning. Alle gegevens worden vernietigd wanneer de sessie eindigt.",
+    "feat_easyteam_desc": "Kortstondige end-to-end versleutelde teamchat. Deel een sleutel van 43 tekens en communiceer in realtime met Markdown-ondersteuning. Inactieve kamers worden na 10 minuten verwijderd.",
     "feat_templates_title": "Sjablonenbibliotheek",
     "feat_templates_desc": "Geef je documentatie een vliegende start met professionele sjablonen voor bugrapporten, vergadernotities, projectplannen en onderzoeksrapporten.",
     "feat_exports_title": "Meerdere exportformaten",
@@ -866,6 +866,7 @@
       "create_room": "Team aanmaken",
       "join_room": "Team betreden",
       "enter_key": "Voer chatsleutel in...",
+      "compatibility": "Beide deelnemers moeten een bijgewerkte versie van EasyEditor gebruiken.",
       "key_label": "Jouw chatsleutel:",
       "copy_key": "Kopiëren",
       "copied": "Gekopieerd!",
@@ -892,14 +893,15 @@
       "room_not_found": "Kamer niet gevonden. Controleer de sleutel en probeer opnieuw.",
       "room_full": "Deze kamer is al vol (maximaal 2 deelnemers).",
       "connection_failed": "Verbinding mislukt. Probeer het opnieuw.",
+      "secure_context_required": "EasyTeam heeft een beveiligde verbinding nodig. Open EasyEditor via HTTPS of gebruik localhost op dit apparaat.",
       "send_failed": "Bericht kon niet worden verzonden."
     }
   },
   "analytics": {
-    "consent_message": "Help EasyEditor te verbeteren door anonieme gebruiksgegevens te delen. Er worden geen persoonlijke gegevens verzameld — alleen welke functies worden gebruikt en fouttellingen. Je kunt dit op elk moment wijzigen in Over.",
+    "consent_message": "Help EasyEditor te verbeteren door gebruiksgebeurtenissen, foutmeldingen, app- en apparaatgegevens en een anonieme Firebase-ID te delen. Je kunt dit wijzigen in Over.",
     "accept": "Accepteren",
     "decline": "Nee bedankt",
     "toggle_label": "Anonieme gebruiksanalyse",
-    "toggle_description": "(geen persoonlijke gegevens verzameld)"
+    "toggle_description": "(bevat een anonieme Firebase-ID)"
   }
 }

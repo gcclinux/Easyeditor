@@ -16,7 +16,7 @@ The core Markdown editor designed for speed and clarity. It supports GitHub Flav
 ### 2. EasyNotes (The Bridge)
 A cloud-powered sidebar that manages your working drafts and keeps them synchronized across devices.
 - **Key Feature:** Multi-provider support (Google Drive, Dropbox, etc.).
-- **Key Feature:** Offline-first architecture — work anywhere, sync when online.
+- Cloud notes require a connection to open or save. When offline, save a local copy of any edits and reconnect before saving them to the cloud. The local library remains available offline.
 - **Key Feature:** Premium encryption for secure cloud backups.
 
 ### 3. EasyAI (The Accelerator)

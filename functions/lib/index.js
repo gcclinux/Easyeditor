@@ -1,8 +1,10 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.boxRevokeProxy = exports.boxOAuthProxy = void 0;
+exports.boxRevokeProxy = exports.boxOAuthProxy = exports.cleanupEasyTeamRooms = void 0;
 const https_1 = require("firebase-functions/v2/https");
 const params_1 = require("firebase-functions/params");
+var easyTeamCleanup_1 = require("./easyTeamCleanup");
+Object.defineProperty(exports, "cleanupEasyTeamRooms", { enumerable: true, get: function () { return easyTeamCleanup_1.cleanupEasyTeamRooms; } });
 const boxClientId = (0, params_1.defineSecret)("BOX_CLIENT_ID");
 const boxClientSecret = (0, params_1.defineSecret)("BOX_CLIENT_SECRET");
 const ALLOWED_ORIGINS = [

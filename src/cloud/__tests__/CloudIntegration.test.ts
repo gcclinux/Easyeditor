@@ -15,7 +15,7 @@ import { GoogleDriveProvider } from '../providers/GoogleDriveProvider';
 import { CloudCredentialManager } from '../managers/CloudCredentialManager';
 import { MetadataManager } from '../managers/MetadataManager';
 import { FileSynchronizer } from '../managers/FileSynchronizer';
-import { OfflineManager } from '../utils/OfflineManager';
+import { OfflineManager, offlineManager } from '../utils/OfflineManager';
 import { cloudToastService } from '../utils/CloudToastService';
 import type { CloudProvider, CloudFile, NoteMetadata, AuthResult } from '../interfaces';
 
@@ -487,27 +487,17 @@ describe('Cloud Notes Integration - End-to-End Tests', () => {
       expect(offlineNotes[0].title).toBe('Offline Test Note');
     });
 
-    it('should queue operations when offline and process when online', async () => {
+    it('should reject offline saves instead of reporting an unsaved change as saved', async () => {
       // Setup: Connect while online
       await cloudManager.connectProvider('googledrive');
       const note = await cloudManager.createNote('googledrive', 'Queue Test Note');
       
       // Go offline
       mockOfflineManager.setOnlineStatus(false);
+      jest.mocked(offlineManager.isCurrentlyOnline).mockReturnValueOnce(false);
       
-      // Attempt to save while offline - should queue the operation
       const offlineContent = '# Queue Test Note\n\nEdited while offline';
-      
-      // This should not throw but queue for later
-      await expect(cloudManager.saveNote(note.id, offlineContent)).resolves.toBeUndefined();
-      
-      // Go back online
-      mockOfflineManager.setOnlineStatus(true);
-      
-      // Process queued operations (this would normally happen automatically)
-      // For testing, we'll manually trigger sync
-      const syncResult = await cloudManager.syncNotes();
-      expect(syncResult.success).toBe(true);
+      await expect(cloudManager.saveNote(note.id, offlineContent)).rejects.toThrow('unsaved');
     });
 
     it('should handle sync recovery after network interruption', async () => {

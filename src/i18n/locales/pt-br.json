@@ -338,7 +338,7 @@
     "feat_cloud_title": "Sincronização na nuvem",
     "feat_cloud_desc": "Sincronização perfeita com Google Drive, OneDrive, Dropbox e Box. Mantenha seus documentos acessíveis em todos os seus dispositivos.",
     "feat_easyteam_title": "EasyTeam",
-    "feat_easyteam_desc": "Chat de equipe efêmero e criptografado de ponta a ponta. Compartilhe uma chave de 6 caracteres e comunique-se em tempo real com suporte a Markdown. Todos os dados são destruídos ao encerrar a sessão.",
+    "feat_easyteam_desc": "Chat de equipe efêmero e criptografado de ponta a ponta. Compartilhe uma chave de 43 caracteres e comunique-se em tempo real com suporte a Markdown. Salas inativas são removidas após 10 minutos.",
     "feat_templates_title": "Biblioteca de modelos",
     "feat_templates_desc": "Inicie sua documentação rapidamente com modelos profissionais para relatórios de bugs, notas de reuniões, planos de projetos e artigos acadêmicos.",
     "feat_exports_title": "Várias opções de exportação",
@@ -866,6 +866,7 @@
       "create_room": "Criar equipe",
       "join_room": "Entrar na equipe",
       "enter_key": "Digite a chave do chat...",
+      "compatibility": "Ambos os participantes devem usar uma versão atualizada do EasyEditor.",
       "key_label": "Sua chave de chat:",
       "copy_key": "Copiar",
       "copied": "Copiado!",
@@ -892,14 +893,15 @@
       "room_not_found": "Sala não encontrada. Verifique a chave e tente novamente.",
       "room_full": "Esta sala já está cheia (máximo de 2 participantes).",
       "connection_failed": "Falha na conexão. Por favor, tente novamente.",
+      "secure_context_required": "O EasyTeam precisa de uma conexão segura. Abra o EasyEditor por HTTPS ou use localhost neste dispositivo.",
       "send_failed": "Falha ao enviar mensagem."
     }
   },
   "analytics": {
-    "consent_message": "Ajude a melhorar o EasyEditor compartilhando dados de uso anônimos. Nenhuma informação pessoal é coletada — apenas quais recursos são usados e contagens de erros. Você pode alterar isso a qualquer momento em Sobre.",
+    "consent_message": "Ajude a melhorar o EasyEditor compartilhando eventos de uso, mensagens de erro, detalhes do aplicativo e dispositivo e um identificador anônimo do Firebase. Você pode alterar isso em Sobre.",
     "accept": "Aceitar",
     "decline": "Não, obrigado",
     "toggle_label": "Análise de uso anônima",
-    "toggle_description": "(nenhum dado pessoal coletado)"
+    "toggle_description": "(inclui um identificador anônimo do Firebase)"
   }
 }

@@ -338,7 +338,7 @@
     "feat_cloud_title": "Cloud Sync",
     "feat_cloud_desc": "Seamless synchronisation with Google Drive, OneDrive, Dropbox and Box. Keep your documents accessible across all your devices.",
     "feat_easyteam_title": "EasyTeam",
-    "feat_easyteam_desc": "Ephemeral end-to-end encrypted team chat. Share a 6-character key, communicate in real time with markdown support. All data is destroyed when the session ends.",
+    "feat_easyteam_desc": "Ephemeral end-to-end encrypted team chat. Share a 43-character key and communicate in real time with Markdown support. Idle rooms are removed after 10 minutes.",
     "feat_templates_title": "Templates Library",
     "feat_templates_desc": "Jumpstart your documentation with professional templates for bug reports, meeting notes, project plans, and research papers.",
     "feat_exports_title": "Multiple Exports",
@@ -866,6 +866,7 @@
       "create_room": "Create Team",
       "join_room": "Join Team",
       "enter_key": "Enter chat key...",
+      "compatibility": "Both participants must use an updated version of EasyEditor.",
       "key_label": "Your chat key:",
       "copy_key": "Copy",
       "copied": "Copied!",
@@ -892,14 +893,15 @@
       "room_not_found": "Room not found. Check the key and try again.",
       "room_full": "This room is already full (2 participants max).",
       "connection_failed": "Connection failed. Please try again.",
+      "secure_context_required": "EasyTeam needs a secure connection. Open EasyEditor over HTTPS or use localhost on this device.",
       "send_failed": "Failed to send message."
     }
   },
   "analytics": {
-    "consent_message": "Help improve EasyEditor by sharing anonymous usage data. No personal information is collected — only which features are used and error counts. You can change this anytime in About.",
+    "consent_message": "Help improve EasyEditor by sharing usage events, error messages, app and device details, and an anonymous Firebase identifier. You can change this anytime in About.",
     "accept": "Accept",
     "decline": "No thanks",
     "toggle_label": "Anonymous usage analytics",
-    "toggle_description": "(no personal data collected)"
+    "toggle_description": "(includes an anonymous Firebase identifier)"
   }
 }

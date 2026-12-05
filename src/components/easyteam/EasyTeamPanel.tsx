@@ -11,6 +11,7 @@ import {
   onMessage,
   onPresenceChange,
   onRoomStatusChange,
+  EasyTeamSecureContextError,
 } from '../../services/chatService';
 import type { DecryptedMessage, RoomStatus } from '../../services/chatService.types';
 import './EasyTeamPanel.css';
@@ -95,7 +96,7 @@ const EasyTeamPanel: React.FC<EasyTeamPanelProps> = ({
 
   const setupListeners = useCallback(() => {
     const unsubMessage = onMessage((msg: DecryptedMessage) => {
-      setMessages((prev) => [...prev, msg]);
+      setMessages((prev) => [...prev, msg].sort((a, b) => a.timestamp - b.timestamp || a.id.localeCompare(b.id)));
     });
 
     const unsubPresence = onPresenceChange((online: boolean) => {
@@ -124,7 +125,9 @@ const EasyTeamPanel: React.FC<EasyTeamPanelProps> = ({
       setConnected(true);
       setupListeners();
     } catch (err) {
-      const message = err instanceof Error ? err.message : t('easyteam.errors.connection_failed');
+      const message = err instanceof EasyTeamSecureContextError
+        ? t('easyteam.errors.secure_context_required')
+        : err instanceof Error ? err.message : t('easyteam.errors.connection_failed');
       setError(message);
       showToast(message, 'error');
     }
@@ -143,7 +146,9 @@ const EasyTeamPanel: React.FC<EasyTeamPanelProps> = ({
     } catch (err) {
       let message: string;
       if (err instanceof Error) {
-        if (err.message === 'Room not found') {
+        if (err instanceof EasyTeamSecureContextError) {
+          message = t('easyteam.errors.secure_context_required');
+        } else if (err.message === 'Room not found') {
           message = t('easyteam.errors.room_not_found');
         } else if (err.message === 'Room full') {
           message = t('easyteam.errors.room_full');
@@ -161,8 +166,13 @@ const EasyTeamPanel: React.FC<EasyTeamPanelProps> = ({
   // ─── Send Message Handler ───────────────────────────────────────────────
 
   const handleSendMessage = useCallback(async (text: string) => {
-    await sendMessage(text);
-  }, []);
+    try {
+      await sendMessage(text);
+    } catch (error) {
+      showToast(t('easyteam.errors.send_failed'), 'error');
+      throw error;
+    }
+  }, [showToast, t]);
 
   // ─── End Chat / Disconnect Handler ──────────────────────────────────────
 

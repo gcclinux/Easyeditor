@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { isEasyTeamEncryptionAvailable, isValidChatKey } from '../../services/chatService';
 
 interface LobbyViewProps {
   onCreateRoom: () => void;
@@ -20,7 +21,8 @@ const LobbyView: React.FC<LobbyViewProps> = ({
   const [joinKey, setJoinKey] = useState('');
   const [copied, setCopied] = useState(false);
 
-  const isValidKey = /^[A-Za-z0-9]{6}$/.test(joinKey);
+  const isValidKey = isValidChatKey(joinKey);
+  const encryptionAvailable = isEasyTeamEncryptionAvailable();
 
   const handleCopyKey = async () => {
     if (!chatKey) return;
@@ -35,7 +37,7 @@ const LobbyView: React.FC<LobbyViewProps> = ({
   };
 
   const handleJoin = () => {
-    if (isValidKey) {
+    if (isValidKey && encryptionAvailable) {
       onJoinRoom(joinKey);
     }
   };
@@ -58,6 +60,7 @@ const LobbyView: React.FC<LobbyViewProps> = ({
           <button
             className="easyteam-btn easyteam-btn-primary"
             onClick={onCreateRoom}
+            disabled={!encryptionAvailable}
           >
             {t('easyteam.lobby.create_room')}
           </button>
@@ -95,16 +98,23 @@ const LobbyView: React.FC<LobbyViewProps> = ({
               value={joinKey}
               onChange={handleKeyInputChange}
               onKeyDown={handleKeyDown}
-              maxLength={6}
+              maxLength={43}
             />
             <button
               className="easyteam-btn easyteam-btn-primary"
               onClick={handleJoin}
-              disabled={!isValidKey}
+              disabled={!isValidKey || !encryptionAvailable}
             >
               {t('easyteam.lobby.join')}
             </button>
           </div>
+          <p className="easyteam-lobby-compatibility">{t('easyteam.lobby.compatibility')}</p>
+        </div>
+      )}
+
+      {!encryptionAvailable && (
+        <div className="easyteam-lobby-error" role="alert">
+          <p>{t('easyteam.errors.secure_context_required')}</p>
         </div>
       )}
 

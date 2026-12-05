@@ -42,6 +42,7 @@
 
 .easyteam-header-status {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin-top: 6px;
@@ -55,6 +56,10 @@
   border-radius: 4px;
   background-color: rgba(255, 255, 255, 0.1);
   color: var(--color-text-dropdown);
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+  user-select: all;
 }
 
 .easyteam-header-badge {
@@ -138,6 +143,7 @@
 
 .easyteam-lobby-key-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 8px;
@@ -154,6 +160,8 @@
   border-radius: 6px;
   color: var(--color-text-dropdown);
   user-select: all;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .easyteam-lobby-waiting {
@@ -161,6 +169,13 @@
   color: var(--color-text-light, #cfcfcf);
   margin: 8px 0 0;
   animation: easyteam-pulse 2s ease-in-out infinite;
+}
+
+.easyteam-lobby-compatibility {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--color-text-light, #cfcfcf);
+  text-align: center;
 }
 
 @keyframes easyteam-pulse {
@@ -177,6 +192,7 @@
 
 .easyteam-lobby-input {
   flex: 1;
+  min-width: 0;
   padding: 10px 12px;
   font-size: 14px;
   background-color: var(--bg-input, var(--bg-dropdown-hover));

@@ -5,7 +5,7 @@ import type { DecryptedMessage } from '../../services/chatService.types';
 
 interface ChatViewProps {
   messages: DecryptedMessage[];
-  onSendMessage: (text: string) => void;
+  onSendMessage: (text: string) => Promise<void>;
   partnerOnline: boolean;
   roomStatus: 'waiting' | 'active' | 'ended';
   onEndChat: () => void;
@@ -22,6 +22,7 @@ const ChatView: React.FC<ChatViewProps> = ({
 }) => {
   const { t } = useLanguage();
   const [inputText, setInputText] = useState('');
+  const [sending, setSending] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [prevPartnerOnline, setPrevPartnerOnline] = useState<boolean | null>(null);
@@ -48,11 +49,17 @@ const ChatView: React.FC<ChatViewProps> = ({
     }
   }, [inputText]);
 
-  const handleSend = () => {
+  const handleSend = async () => {
     const trimmed = inputText.trim();
-    if (trimmed) {
-      onSendMessage(trimmed);
-      setInputText('');
+    if (!trimmed || sending) return;
+    setSending(true);
+    try {
+      await onSendMessage(trimmed);
+      setInputText(current => current.trim() === trimmed ? '' : current);
+    } catch {
+      // The panel reports the error and the text remains available for retry.
+    } finally {
+      setSending(false);
     }
   };
 
@@ -111,7 +118,7 @@ const ChatView: React.FC<ChatViewProps> = ({
         <button
           className="easyteam-btn easyteam-btn-primary easyteam-chat-send-btn"
           onClick={handleSend}
-          disabled={roomStatus === 'ended' || !inputText.trim()}
+          disabled={roomStatus === 'ended' || sending || !inputText.trim()}
         >
           {t('easyteam.chat.send')}
         </button>

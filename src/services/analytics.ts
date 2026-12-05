@@ -2,7 +2,7 @@
  * EasyObservability — Lightweight anonymous usage analytics
  *
  * Writes anonymous, aggregate-friendly events to Firebase Realtime Database.
- * No user IDs, no PII, no document content — just feature usage signals.
+ * Events include a Firebase anonymous account ID for access control.
  *
  * All tracking is gated behind:
  *   1. Feature flag (ANALYTICS in config/features.ts)
@@ -15,8 +15,8 @@
  *   trackError('cloud', 'OAuth token expired');
  */
 
-import { ref, push, set } from 'firebase/database';
-import { database } from './firebase';
+import { ref, push, set, child } from 'firebase/database';
+import { database, ensureFirebaseUser } from './firebase';
 import { isFeatureEnabled } from '../config/features';
 import { isTauriEnvironment } from '../utils/environment';
 import { getRunningVersion } from '../utils/version';
@@ -62,6 +62,7 @@ export type ErrorCategory =
   | 'general';
 
 interface SessionRecord {
+  owner: string;
   timestamp: number;
   platform: 'web' | 'tauri';
   os: string;
@@ -71,6 +72,7 @@ interface SessionRecord {
 }
 
 interface FeatureRecord {
+  owner: string;
   timestamp: number;
   feature: FeatureCategory;
   action: FeatureAction;
@@ -78,6 +80,7 @@ interface FeatureRecord {
 }
 
 interface ErrorRecord {
+  owner: string;
   timestamp: number;
   category: ErrorCategory;
   message: string;
@@ -86,7 +89,8 @@ interface ErrorRecord {
 
 // ─── State ───────────────────────────────────────────────────────────────────
 
-const CONSENT_KEY = 'easyeditor-analytics-consent';
+const CONSENT_KEY = 'easyeditor-analytics-consent-v2';
+const PREVIOUS_CONSENT_KEY = 'easyeditor-analytics-consent';
 let sessionStartTime: number | null = null;
 let sessionRef: ReturnType<typeof ref> | null = null;
 let initialized = false;
@@ -106,7 +110,7 @@ export function hasAnalyticsConsent(): boolean {
  * Check if the user has already been asked about analytics consent.
  */
 export function hasBeenAskedConsent(): boolean {
-  return localStorage.getItem(CONSENT_KEY) !== null;
+  return localStorage.getItem(CONSENT_KEY) !== null || localStorage.getItem(PREVIOUS_CONSENT_KEY) === 'false';
 }
 
 /**
@@ -227,26 +231,29 @@ export async function initAnalytics(): Promise<void> {
   initialized = true;
   sessionStartTime = Date.now();
 
-  const version = await getRunningVersion();
-  const platform = getPlatform();
-  const tier = getTier();
-  const os = getOS();
-
-  const session: SessionRecord = {
-    timestamp: sessionStartTime,
-    platform,
-    os,
-    tier,
-    version,
-  };
-
   try {
+    const owner = await ensureFirebaseUser();
+    const version = await getRunningVersion();
+    if (!isAnalyticsActive()) {
+      initialized = false;
+      return;
+    }
+    const session: SessionRecord = {
+      owner,
+      timestamp: sessionStartTime,
+      platform: getPlatform(),
+      os: getOS(),
+      tier: getTier(),
+      version,
+    };
     const sessionsRef = ref(database, 'analytics/sessions');
     const newSessionRef = push(sessionsRef);
-    sessionRef = newSessionRef;
     await set(newSessionRef, session);
+    sessionRef = newSessionRef;
   } catch (err) {
+    initialized = false;
     console.warn('[Analytics] Failed to write session start:', err);
+    return;
   }
 
   // Write duration on page unload
@@ -262,22 +269,13 @@ function handleVisibilityChange(): void {
 }
 
 function writeDuration(): void {
-  if (!sessionRef || !sessionStartTime) return;
+  if (!isAnalyticsActive() || !sessionRef || !sessionStartTime) return;
 
   const duration = Date.now() - sessionStartTime;
 
-  // Use sendBeacon for reliability on page unload
-  // Fall back to a direct set if sendBeacon isn't available
-  try {
-    // Firebase RTDB REST API via sendBeacon for guaranteed delivery
-    const dbUrl = import.meta.env.VITE_FIREBASE_DATABASE_URL || 'https://easyeditor-premium-default-rtdb.firebaseio.com';
-    const sessionKey = sessionRef.key;
-    const url = `${dbUrl}/analytics/sessions/${sessionKey}/duration.json`;
-    const blob = new Blob([JSON.stringify(duration)], { type: 'application/json' });
-    navigator.sendBeacon(url, blob);
-  } catch (err) {
-    // Silent fail — best effort on unload
-  }
+  set(child(sessionRef, 'duration'), duration).catch(err => {
+    console.warn('[Analytics] Failed to write session duration:', err);
+  });
 }
 
 // ─── Feature Tracking ────────────────────────────────────────────────────────
@@ -296,25 +294,14 @@ export function trackFeature(
 ): void {
   if (!isAnalyticsActive()) return;
 
-  const record: FeatureRecord = {
-    timestamp: Date.now(),
-    feature,
-    action,
-  };
-
-  if (meta && Object.keys(meta).length > 0) {
-    record.meta = meta;
-  }
-
-  try {
+  ensureFirebaseUser().then(owner => {
+    if (!isAnalyticsActive()) return;
+    const record: FeatureRecord = { owner, timestamp: Date.now(), feature, action };
+    if (meta && Object.keys(meta).length > 0) record.meta = meta;
     const featuresRef = ref(database, 'analytics/features');
     const newRef = push(featuresRef);
-    set(newRef, record).catch(() => {
-      // Silent fail — analytics should never break the app
-    });
-  } catch (err) {
-    // Silent fail
-  }
+    return set(newRef, record);
+  }).catch(err => console.warn('[Analytics] Failed to write feature event:', err));
 }
 
 // ─── Error Tracking ──────────────────────────────────────────────────────────
@@ -331,20 +318,13 @@ export function trackError(category: ErrorCategory, message: string): void {
   // Truncate message to prevent accidental data leaks in long error strings
   const safeMessage = message.slice(0, 200);
 
-  const record: ErrorRecord = {
-    timestamp: Date.now(),
-    category,
-    message: safeMessage,
-    platform: getPlatform(),
-  };
-
-  try {
+  ensureFirebaseUser().then(owner => {
+    if (!isAnalyticsActive()) return;
+    const record: ErrorRecord = {
+      owner, timestamp: Date.now(), category, message: safeMessage, platform: getPlatform(),
+    };
     const errorsRef = ref(database, 'analytics/errors');
     const newRef = push(errorsRef);
-    set(newRef, record).catch(() => {
-      // Silent fail
-    });
-  } catch (err) {
-    // Silent fail
-  }
+    return set(newRef, record);
+  }).catch(err => console.warn('[Analytics] Failed to write error event:', err));
 }

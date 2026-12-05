@@ -1,0 +1,70 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "easyteam": {
+      "rooms": {
+        ".indexOn": ["meta/lastActivity"],
+        "$roomId": {
+          ".read": "auth != null && (data.child('creatorUid').val() === auth.uid || data.child('joinerUid').val() === auth.uid)",
+          ".write": "auth != null && $roomId.matches(/^[a-f0-9]{64}$/) && ((!data.exists() && newData.child('creatorUid').val() === auth.uid && !newData.child('joinerUid').exists() && !newData.child('presence').exists() && !newData.child('messages').exists() && newData.child('meta/status').val() === 'waiting' && newData.child('meta/participantCount').val() === 1 && newData.child('meta/createdAt').val() === now && newData.child('meta/lastActivity').val() === now) || (data.exists() && !newData.exists() && (data.child('creatorUid').val() === auth.uid || data.child('joinerUid').val() === auth.uid)))",
+          ".validate": "newData.hasChildren(['creatorUid', 'meta'])",
+          "creatorUid": {
+            ".validate": "newData.isString()"
+          },
+          "joinerUid": {
+            ".read": "auth != null",
+            ".write": "auth != null && root.child('easyteam/rooms').child($roomId).child('creatorUid').exists() && root.child('easyteam/rooms').child($roomId).child('creatorUid').val() !== auth.uid && root.child('easyteam/rooms').child($roomId).child('meta/status').val() === 'waiting' && ((!data.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && !newData.exists()))",
+            ".validate": "newData.isString()"
+          },
+          "meta": {
+            ".write": "auth != null && newData.child('createdAt').val() === data.child('createdAt').val() && ((data.child('status').val() === 'waiting' && newData.child('status').val() === 'active' && newData.child('participantCount').val() === 2 && newData.child('lastActivity').val() === now && root.child('easyteam/rooms').child($roomId).child('joinerUid').val() === auth.uid) || (data.child('status').val() === 'active' && newData.child('status').val() === 'active' && newData.child('participantCount').val() === data.child('participantCount').val() && newData.child('lastActivity').val() === now && (root.child('easyteam/rooms').child($roomId).child('creatorUid').val() === auth.uid || root.child('easyteam/rooms').child($roomId).child('joinerUid').val() === auth.uid)) || ((data.child('status').val() === 'active' || data.child('status').val() === 'waiting') && newData.child('status').val() === 'ended' && newData.child('participantCount').val() === data.child('participantCount').val() && newData.child('lastActivity').val() === data.child('lastActivity').val() && (root.child('easyteam/rooms').child($roomId).child('creatorUid').val() === auth.uid || root.child('easyteam/rooms').child($roomId).child('joinerUid').val() === auth.uid)))",
+            ".validate": "newData.hasChildren(['status', 'participantCount', 'createdAt', 'lastActivity']) && (newData.child('status').val() === 'waiting' || newData.child('status').val() === 'active' || newData.child('status').val() === 'ended') && (newData.child('participantCount').val() === 1 || newData.child('participantCount').val() === 2) && newData.child('createdAt').isNumber() && newData.child('lastActivity').isNumber()",
+            "status": {},
+            "participantCount": {},
+            "createdAt": {},
+            "lastActivity": {},
+            "$other": { ".validate": false }
+          },
+          "presence": {
+            "creator": {
+              ".write": "auth != null && root.child('easyteam/rooms').child($roomId).child('creatorUid').val() === auth.uid && (!newData.exists() || newData.val() === true)"
+            },
+            "joiner": {
+              ".write": "auth != null && root.child('easyteam/rooms').child($roomId).child('joinerUid').val() === auth.uid && (!newData.exists() || newData.val() === true)"
+            },
+            "$other": { ".validate": false }
+          },
+          "messages": {
+            ".indexOn": ["ts"],
+            "$messageId": {
+              ".write": "auth != null && !data.exists() && newData.child('data').isString() && newData.child('data').val().length <= 262144 && newData.child('ts').val() === now && ((root.child('easyteam/rooms').child($roomId).child('creatorUid').val() === auth.uid && newData.child('sender').val() === 'creator') || (root.child('easyteam/rooms').child($roomId).child('joinerUid').val() === auth.uid && newData.child('sender').val() === 'joiner'))",
+              "data": {},
+              "sender": {},
+              "ts": {},
+              "$other": { ".validate": false }
+            }
+          },
+          "$other": { ".validate": false }
+        }
+      }
+    },
+    "analytics": {
+      "sessions": {
+        "$eventId": {
+          ".write": "auth != null && newData.child('owner').val() === auth.uid && (!data.exists() || data.child('owner').val() === auth.uid)"
+        }
+      },
+      "features": {
+        "$eventId": {
+          ".write": "auth != null && !data.exists() && newData.child('owner').val() === auth.uid"
+        }
+      },
+      "errors": {
+        "$eventId": {
+          ".write": "auth != null && !data.exists() && newData.child('owner').val() === auth.uid"
+        }
+      }
+    }
+  }
+}

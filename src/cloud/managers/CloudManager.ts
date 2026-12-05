@@ -589,14 +589,16 @@ export class CloudManager {
           mimeType: 'text/markdown'
         };
 
-        const content = await offlineManager.withOfflineFallback(
-          () => this.fileSynchronizer.downloadNote(provider, cloudFile),
-          () => {
-            // Return placeholder content when offline
-            return `# ${noteMetadata.title}\n\n*This note is not available offline. Please connect to the internet to view the latest content.*`;
-          },
-          'openNote'
-        );
+        const download = () => this.fileSynchronizer.downloadNote(provider, cloudFile);
+        const content = noteMetadata.provider === 'locallibrary'
+          ? await download()
+          : await offlineManager.withOfflineFallback(
+            download,
+            () => {
+              throw new Error('This note is not available offline. Connect to the internet to open it.');
+            },
+            'openNote'
+          );
 
         cloudToastService.completeOperation(operationId, `Opened "${noteMetadata.title}"`, 'success');
         return content;
@@ -657,15 +659,8 @@ export class CloudManager {
         }
 
         // Handle offline scenario
-        if (!offlineManager.isCurrentlyOnline()) {
-          // Queue save for when online
-          offlineManager.queueForOnline(
-            () => this.saveNote(noteId, content),
-            `save note ${noteMetadata.title}`
-          );
-
-          cloudToastService.completeOperation(operationId, `"${noteMetadata.title}" will be saved when online`, 'success');
-          return;
+        if (noteMetadata.provider !== 'locallibrary' && !offlineManager.isCurrentlyOnline()) {
+          throw new Error('Cannot save this note while offline. Your changes remain unsaved; save a local copy or reconnect and save again.');
         }
 
         // Update progress: Uploading changes

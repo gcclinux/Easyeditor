@@ -6,9 +6,8 @@
  */
 
 import CryptoJS from 'crypto-js';
-import { ref, get, update, set, push, remove, serverTimestamp, onDisconnect, onChildAdded, onValue, query, orderByChild } from 'firebase/database';
-import { encryptTextToBytes, decryptBytesToText } from '../stpFileCrypter';
-import { database } from './firebase';
+import { ref, get, update, set, push, remove, serverTimestamp, onDisconnect, onChildAdded, onValue, query, orderByChild, runTransaction } from 'firebase/database';
+import { database, ensureFirebaseUser } from './firebase';
 import type { ChatRoom, DecryptedMessage, ParticipantRole, RoomStatus } from './chatService.types';
 
 // ─── Internal Session State ─────────────────────────────────────────────────
@@ -22,30 +21,37 @@ const unsubscribeListeners: Array<() => void> = [];
 
 // ─── Key Generation & Room ID Derivation ────────────────────────────────────
 
-const CHAT_KEY_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-const CHAT_KEY_LENGTH = 6;
-
-/**
- * Generates a cryptographically random 6-character alphanumeric chat key.
- * Uses crypto.getRandomValues for secure randomness.
- */
-export function generateChatKey(): string {
-  const randomValues = new Uint8Array(CHAT_KEY_LENGTH);
-  crypto.getRandomValues(randomValues);
-  let key = '';
-  for (let i = 0; i < CHAT_KEY_LENGTH; i++) {
-    key += CHAT_KEY_CHARS[randomValues[i] % CHAT_KEY_CHARS.length];
+export class EasyTeamSecureContextError extends Error {
+  constructor() {
+    super('EasyTeam requires HTTPS or localhost for secure encryption');
+    this.name = 'EasyTeamSecureContextError';
   }
-  return key;
+}
+
+export function isEasyTeamEncryptionAvailable(): boolean {
+  return !!globalThis.crypto?.subtle && typeof globalThis.crypto.getRandomValues === 'function';
+}
+
+function requireSecureEncryption(): void {
+  if (!isEasyTeamEncryptionAvailable()) throw new EasyTeamSecureContextError();
+}
+
+export function generateChatKey(): string {
+  requireSecureEncryption();
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return uint8ArrayToBase64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+export function isValidChatKey(chatKey: string): boolean {
+  return /^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/.test(chatKey);
 }
 
 /**
  * Derives a deterministic room ID from a chat key using SHA-256.
- * Returns the first 16 hex characters of the hash.
- * This ensures the actual key is never exposed in database paths.
+ * The random key itself is never exposed in database paths.
  */
 export function chatKeyToRoomId(chatKey: string): string {
-  return CryptoJS.SHA256(chatKey).toString().substring(0, 16);
+  return CryptoJS.SHA256(chatKey).toString();
 }
 
 // ─── Message Encryption & Decryption ────────────────────────────────────────
@@ -54,23 +60,38 @@ export function chatKeyToRoomId(chatKey: string): string {
  * Encrypts a message text using the chat key and returns a base64-encoded string
  * suitable for Firebase storage.
  *
- * Uses the existing stpFileCrypter module (AES-256-CBC with PBKDF2) for encryption.
- * The resulting Uint8Array is converted to base64 for safe storage as a string in RTDB.
+ * Uses AES-GCM with a fresh 96-bit nonce for each message.
  */
-export function encryptMessage(text: string, chatKey: string): string {
-  const encryptedBytes = encryptTextToBytes(text, chatKey);
-  return uint8ArrayToBase64(encryptedBytes);
+export async function encryptMessage(text: string, chatKey: string): Promise<string> {
+  const key = await importChatKey(chatKey);
+  const nonce = crypto.getRandomValues(new Uint8Array(12));
+  const encrypted = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce }, key, new TextEncoder().encode(text));
+  const payload = new Uint8Array(nonce.length + encrypted.byteLength);
+  payload.set(nonce);
+  payload.set(new Uint8Array(encrypted), nonce.length);
+  return uint8ArrayToBase64(payload);
 }
 
 /**
  * Decrypts a base64-encoded encrypted message using the chat key.
  *
- * Converts the base64 string back to a Uint8Array, then uses stpFileCrypter
- * to decrypt back to plaintext.
+ * Rejects ciphertext that has been modified or encrypted with another key.
  */
-export function decryptMessage(base64Data: string, chatKey: string): string {
-  const encryptedBytes = base64ToUint8Array(base64Data);
-  return decryptBytesToText(encryptedBytes, chatKey);
+export async function decryptMessage(base64Data: string, chatKey: string): Promise<string> {
+  const payload = base64ToUint8Array(base64Data);
+  if (payload.length < 28) throw new Error('Invalid encrypted message');
+  const key = await importChatKey(chatKey);
+  const decrypted = await crypto.subtle.decrypt(
+    { name: 'AES-GCM', iv: payload.slice(0, 12) }, key, payload.slice(12)
+  );
+  return new TextDecoder().decode(decrypted);
+}
+
+async function importChatKey(chatKey: string): Promise<CryptoKey> {
+  if (!isValidChatKey(chatKey)) throw new Error('Invalid chat key');
+  requireSecureEncryption();
+  const bytes = base64ToUint8Array(chatKey.replace(/-/g, '+').replace(/_/g, '/') + '=');
+  return crypto.subtle.importKey('raw', bytes, 'AES-GCM', false, ['encrypt', 'decrypt']);
 }
 
 // ─── Base64 Helpers ─────────────────────────────────────────────────────────
@@ -91,7 +112,7 @@ function uint8ArrayToBase64(bytes: Uint8Array): string {
  * Converts a base64-encoded string back to a Uint8Array.
  * Uses atob with proper string-to-binary conversion for arbitrary byte data.
  */
-function base64ToUint8Array(base64: string): Uint8Array {
+function base64ToUint8Array(base64: string): Uint8Array<ArrayBuffer> {
   const binary = atob(base64);
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) {
@@ -132,24 +153,23 @@ export function getCurrentRole(): ParticipantRole | null {
  * @throws Error with a user-friendly message if room creation fails
  */
 export async function createRoom(): Promise<{ roomId: string; chatKey: string }> {
+  requireSecureEncryption();
+  let createdRoomId: string | null = null;
   try {
+    const uid = await ensureFirebaseUser();
     const chatKey = generateChatKey();
     const roomId = chatKeyToRoomId(chatKey);
 
-    // Write room metadata
-    const metaRef = ref(database, `/easyteam/rooms/${roomId}/meta`);
-    await set(metaRef, {
-      status: 'waiting',
-      createdAt: serverTimestamp(),
-      participantCount: 1,
+    const roomRef = ref(database, `/easyteam/rooms/${roomId}`);
+    await set(roomRef, {
+      creatorUid: uid,
+      meta: { status: 'waiting', createdAt: serverTimestamp(), lastActivity: serverTimestamp(), participantCount: 1 },
     });
+    createdRoomId = roomId;
 
-    // Set up presence node for the creator
     const presenceRef = ref(database, `/easyteam/rooms/${roomId}/presence/creator`);
-    await set(presenceRef, true);
-
-    // Set up onDisconnect handler to remove creator presence on unexpected disconnect
     await onDisconnect(presenceRef).remove();
+    await set(presenceRef, true);
 
     // Store session state internally
     currentRoomId = roomId;
@@ -158,6 +178,13 @@ export async function createRoom(): Promise<{ roomId: string; chatKey: string }>
 
     return { roomId, chatKey };
   } catch (error) {
+    if (createdRoomId) {
+      try {
+        await remove(ref(database, `/easyteam/rooms/${createdRoomId}`));
+      } catch (cleanupError) {
+        console.error('[EasyTeam] Failed to remove incomplete room:', cleanupError);
+      }
+    }
     // Reset state on failure
     currentRoomId = null;
     currentChatKey = null;
@@ -177,13 +204,22 @@ export async function createRoom(): Promise<{ roomId: string; chatKey: string }>
  * updates the room status to "active", sets up presence tracking
  * with onDisconnect handler, and stores the session state internally.
  *
- * @param chatKey - The 6-character alphanumeric key shared by the room creator
+ * @param chatKey - The key shared by the room creator
  * @returns The ChatRoom metadata after successfully joining
  * @throws Error with descriptive message for invalid rooms or full rooms
  */
 export async function joinRoom(chatKey: string): Promise<ChatRoom> {
+  requireSecureEncryption();
+  let claimedUid: string | null = null;
+  let claimPath: string | null = null;
   try {
+    if (!isValidChatKey(chatKey)) throw new Error('Invalid chat key');
+    const uid = await ensureFirebaseUser();
     const roomId = chatKeyToRoomId(chatKey);
+    claimPath = `/easyteam/rooms/${roomId}/joinerUid`;
+    const claim = await runTransaction(ref(database, claimPath), existing => existing === null ? uid : undefined);
+    if (!claim.committed) throw new Error('Room full');
+    claimedUid = uid;
     const metaRef = ref(database, `/easyteam/rooms/${roomId}/meta`);
 
     // Read room metadata to check existence and availability
@@ -203,18 +239,16 @@ export async function joinRoom(chatKey: string): Promise<ChatRoom> {
       throw new Error('Room full');
     }
 
-    // Update room to active with 2 participants
+    const presenceRef = ref(database, `/easyteam/rooms/${roomId}/presence/joiner`);
+    await onDisconnect(presenceRef).remove();
+    await set(presenceRef, true);
+
     await update(metaRef, {
       status: 'active',
       participantCount: 2,
+      lastActivity: serverTimestamp(),
     });
-
-    // Set up presence for the joiner
-    const presenceRef = ref(database, `/easyteam/rooms/${roomId}/presence/joiner`);
-    await set(presenceRef, true);
-
-    // Set up onDisconnect handler to remove presence when connection drops
-    await onDisconnect(presenceRef).remove();
+    claimedUid = null;
 
     // Store session state internally
     currentRoomId = roomId;
@@ -229,6 +263,15 @@ export async function joinRoom(chatKey: string): Promise<ChatRoom> {
       participantCount: 2,
     };
   } catch (error) {
+    if (claimedUid && claimPath) {
+      try {
+        const presencePath = claimPath.replace(/joinerUid$/, 'presence/joiner');
+        await remove(ref(database, presencePath));
+        await runTransaction(ref(database, claimPath), existing => existing === claimedUid ? null : undefined);
+      } catch (cleanupError) {
+        console.error('[EasyTeam] Failed to release room reservation:', cleanupError);
+      }
+    }
     // Re-throw descriptive errors, wrap unknown Firebase errors
     if (error instanceof Error) {
       if (error.message === 'Room not found' || error.message === 'Room full') {
@@ -248,33 +291,25 @@ export async function joinRoom(chatKey: string): Promise<ChatRoom> {
  * Encrypts the text using the chat key, then pushes a new message entry
  * to the messages node in Firebase RTDB with sender role and server timestamp.
  *
- * Error-isolated: all errors are caught and logged internally.
- * Never throws or propagates errors to calling code (Requirement 11.3).
- *
  * @param text - The plaintext message to send
  */
 export async function sendMessage(text: string): Promise<void> {
-  try {
-    // Return early if not connected to a room
-    if (!currentRoomId || !currentChatKey || !currentRole) {
-      return;
-    }
-
-    // Encrypt the message text using the shared chat key
-    const encryptedData = encryptMessage(text, currentChatKey);
-
-    // Push a new message to the room's messages node
-    const messagesRef = ref(database, `/easyteam/rooms/${currentRoomId}/messages`);
-    const newMessageRef = push(messagesRef);
-    await set(newMessageRef, {
-      data: encryptedData,
-      sender: currentRole,
-      ts: serverTimestamp(),
-    });
-  } catch (error) {
-    // Log errors but never propagate — error-isolated per requirement 11.3
-    console.error('[EasyTeam] Failed to send message:', error);
+  if (!currentRoomId || !currentChatKey || !currentRole) {
+    throw new Error('Not connected to an EasyTeam room');
   }
+  const roomId = currentRoomId;
+  const role = currentRole;
+  const encryptedData = await encryptMessage(text, currentChatKey);
+  if (currentRoomId !== roomId || currentRole !== role) {
+    throw new Error('The EasyTeam session changed before the message was sent');
+  }
+  const roomRef = ref(database, `/easyteam/rooms/${roomId}`);
+  const messageId = push(ref(database, `/easyteam/rooms/${roomId}/messages`)).key;
+  if (!messageId) throw new Error('Failed to allocate a message ID');
+  await update(roomRef, {
+    [`messages/${messageId}`]: { data: encryptedData, sender: role, ts: serverTimestamp() },
+    'meta/lastActivity': serverTimestamp(),
+  });
 }
 
 /**
@@ -385,14 +420,17 @@ export function onMessage(callback: (msg: DecryptedMessage) => void): () => void
   const messagesRef = ref(database, `/easyteam/rooms/${roomId}/messages`);
   const messagesQuery = query(messagesRef, orderByChild('ts'));
 
+  let active = true;
+  let pendingMessages = Promise.resolve();
   const unsubscribe = onChildAdded(messagesQuery, (snapshot) => {
-    try {
+    pendingMessages = pendingMessages.then(async () => {
+      if (!active) return;
       const data = snapshot.val();
       if (!data) return;
 
       let text: string;
       try {
-        text = decryptMessage(data.data, chatKey);
+        text = await decryptMessage(data.data, chatKey);
       } catch {
         text = '[decryption error]';
       }
@@ -405,16 +443,20 @@ export function onMessage(callback: (msg: DecryptedMessage) => void): () => void
         isMine: data.sender === role,
       };
 
-      callback(message);
-    } catch (error) {
+      if (active) callback(message);
+    }).catch((error) => {
       console.error('[EasyTeam] Error processing message:', error);
-    }
+    });
   });
 
   // Store unsubscribe for cleanup during disconnect
-  unsubscribeListeners.push(unsubscribe);
+  const unsubscribeSafely = () => {
+    active = false;
+    unsubscribe();
+  };
+  unsubscribeListeners.push(unsubscribeSafely);
 
-  return unsubscribe;
+  return unsubscribeSafely;
 }
 
 /**
@@ -474,7 +516,12 @@ export function onRoomStatusChange(callback: (status: RoomStatus) => void): () =
     if (snapshot.exists()) {
       const status = snapshot.val() as RoomStatus;
       callback(status);
+    } else {
+      callback('ended');
     }
+  }, (error) => {
+    console.error('[EasyTeam] Room status listener failed:', error);
+    callback('ended');
   });
 
   // Store unsubscribe for cleanup during disconnect

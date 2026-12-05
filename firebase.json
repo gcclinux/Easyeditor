@@ -17,6 +17,17 @@
       }
     ]
   },
+  "auth": {
+    "providers": {
+      "anonymous": true
+    }
+  },
+  "database": [
+    {
+      "instance": "easyeditor-app-rtdb",
+      "rules": "database.rules.json"
+    }
+  ],
   "functions": {
     "source": "functions",
     "codebase": "easyeditor"

@@ -16,12 +16,14 @@ const keyPath = path.resolve(__dirname, 'key.pem');
 const certPath = path.resolve(__dirname, 'cert.pem');
 const hasHttps = fs.existsSync(keyPath) && fs.existsSync(certPath);
 
-// Disable HTTPS for Electron app mode (when running npm run app)
+export default defineConfig(({ mode }) => {
+// Tauri's WebView uses the HTTP localhost devUrl; normal web development can use HTTPS.
 const isElectronMode = process.env.npm_lifecycle_event === 'app';
-const useHttps = hasHttps && !isElectronMode;
+const isTauriMode = mode === 'tauri';
+const useHttps = hasHttps && !isElectronMode && !isTauriMode;
 
-if (isElectronMode) {
-  console.log('🖥️  Electron mode - using HTTP for compatibility');
+if (isElectronMode || isTauriMode) {
+  console.log(`🖥️  ${isTauriMode ? 'Tauri' : 'Electron'} mode - using HTTP for compatibility`);
 } else if (useHttps) {
   console.log('🔐 HTTPS certificates found - server will use HTTPS');
 } else {
@@ -29,7 +31,7 @@ if (isElectronMode) {
   console.log('   Run ./scripts/setup-https.sh to enable HTTPS');
 }
 
-export default defineConfig({
+return {
   plugins: [
     react(),
     // Custom plugin to handle OAuth callback without URL rewriting
@@ -128,8 +130,8 @@ export default defineConfig({
   server: {
     port: port,
     strictPort: true,
-    host: '0.0.0.0',
-    // Enable HTTPS if certificates exist and not in Electron mode
+    host: isTauriMode ? 'localhost' : '0.0.0.0',
+    // Enable HTTPS if certificates exist and not in desktop app mode
     ...(useHttps && {
       https: {
         key: fs.readFileSync(keyPath),
@@ -192,4 +194,5 @@ export default defineConfig({
       ],
     },
   }
+};
 });

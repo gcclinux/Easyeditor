@@ -338,7 +338,7 @@
     "feat_cloud_title": "Synchronizacja z chmurą",
     "feat_cloud_desc": "Bezproblemowa synchronizacja z Google Drive, OneDrive, Dropbox i Box. Dostęp do dokumentów na wszystkich urządzeniach.",
     "feat_easyteam_title": "EasyTeam",
-    "feat_easyteam_desc": "Efemeryczny, szyfrowany od końca do końca czat zespołowy. Udostępnij 6-znakowy klucz i komunikuj się w czasie rzeczywistym z obsługą Markdown. Wszystkie dane są niszczone po zakończeniu sesji.",
+    "feat_easyteam_desc": "Efemeryczny, szyfrowany od końca do końca czat zespołowy. Udostępnij 43-znakowy klucz i komunikuj się w czasie rzeczywistym z obsługą Markdown. Nieaktywne pokoje są usuwane po 10 minutach.",
     "feat_templates_title": "Biblioteka szablonów",
     "feat_templates_desc": "Rozpocznij tworzenie dokumentacji z profesjonalnymi szablonami raportów o błędach, notatek ze spotkań, planów projektów i prac badawczych.",
     "feat_exports_title": "Wiele formatów eksportu",
@@ -866,6 +866,7 @@
       "create_room": "Utwórz zespół",
       "join_room": "Dołącz do zespołu",
       "enter_key": "Wprowadź klucz czatu...",
+      "compatibility": "Obaj uczestnicy muszą korzystać z aktualnej wersji EasyEditor.",
       "key_label": "Twój klucz czatu:",
       "copy_key": "Kopiuj",
       "copied": "Skopiowano!",
@@ -892,14 +893,15 @@
       "room_not_found": "Pokój nie został znaleziony. Sprawdź klucz i spróbuj ponownie.",
       "room_full": "Ten pokój jest już pełny (maks. 2 uczestników).",
       "connection_failed": "Połączenie nie powiodło się. Spróbuj ponownie.",
+      "secure_context_required": "EasyTeam wymaga bezpiecznego połączenia. Otwórz EasyEditor przez HTTPS lub użyj localhost na tym urządzeniu.",
       "send_failed": "Nie udało się wysłać wiadomości."
     }
   },
   "analytics": {
-    "consent_message": "Pomóż ulepszyć EasyEditor, udostępniając anonimowe dane o użytkowaniu. Żadne dane osobowe nie są zbierane — tylko które funkcje są używane i liczba błędów. Możesz to zmienić w każdej chwili w sekcji O programie.",
+    "consent_message": "Pomóż ulepszyć EasyEditor, udostępniając zdarzenia użycia, komunikaty błędów, szczegóły aplikacji i urządzenia oraz anonimowy identyfikator Firebase. Możesz to zmienić w sekcji O programie.",
     "accept": "Akceptuj",
     "decline": "Nie, dziękuję",
     "toggle_label": "Anonimowa analiza użytkowania",
-    "toggle_description": "(żadne dane osobowe nie są zbierane)"
+    "toggle_description": "(zawiera anonimowy identyfikator Firebase)"
   }
 }

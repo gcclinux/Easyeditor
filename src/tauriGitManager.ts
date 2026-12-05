@@ -1,5 +1,37 @@
 import { Command } from '@tauri-apps/plugin-shell';
 
+export interface TauriGitStatus {
+  modified: string[];
+  staged: string[];
+  untracked: string[];
+  conflicts: string[];
+}
+
+export function parseGitStatus(output: string): TauriGitStatus {
+  const result: TauriGitStatus = { modified: [], staged: [], untracked: [], conflicts: [] };
+  const records = output.split('\0');
+  const conflictCodes = new Set(['DD', 'AU', 'UD', 'UA', 'DU', 'AA', 'UU']);
+
+  for (let i = 0; i < records.length; i++) {
+    const record = records[i];
+    if (!record) continue;
+    const code = record.slice(0, 2);
+    const file = record.slice(3);
+
+    if (conflictCodes.has(code)) {
+      result.conflicts.push(file);
+    } else if (code === '??') {
+      result.untracked.push(file);
+    } else {
+      if ('MADRC'.includes(code[0])) result.staged.push(file);
+      if ('MD'.includes(code[1])) result.modified.push(file);
+    }
+
+    if (code.includes('R') || code.includes('C')) i++;
+  }
+  return result;
+}
+
 export class TauriGitManager {
   private repoDir: string | null = null;
 
@@ -361,13 +393,13 @@ export class TauriGitManager {
   }
 
   // Get repository status
-  async status(): Promise<{ modified: string[]; staged: string[]; untracked: string[] }> {
+  async status(): Promise<TauriGitStatus> {
     if (!this.repoDir) {
       throw new Error('No repository directory set');
     }
 
     try {
-      const command = Command.create('git', ['status', '--porcelain'], {
+      const command = Command.create('git', ['status', '--porcelain=v1', '-z'], {
         cwd: this.repoDir
       });
       const output = await command.execute();
@@ -376,39 +408,7 @@ export class TauriGitManager {
         throw new Error(`Git status failed: ${output.stderr}`);
       }
 
-      const result = {
-        modified: [] as string[],
-        staged: [] as string[],
-        untracked: [] as string[]
-      };
-
-      const lines = output.stdout.trim().split('\n').filter(line => line.trim());
-
-      for (const line of lines) {
-        if (line.length < 4) continue;
-
-        const x = line[0];
-        const y = line[1];
-        const file = line.substring(3);
-
-        // ?? - Untracked
-        if (x === '?' && y === '?') {
-          result.untracked.push(file);
-          continue;
-        }
-
-        // X column (Index/Staged)
-        if (x === 'M' || x === 'A' || x === 'D' || x === 'R' || x === 'C') {
-          result.staged.push(file);
-        }
-
-        // Y column (Worktree/Modified)
-        if (y === 'M' || y === 'D') {
-          result.modified.push(file);
-        }
-      }
-
-      return result;
+      return parseGitStatus(output.stdout);
     } catch (error) {
       throw new Error(`Failed to get status: ${(error as Error).message}`);
     }

@@ -1,6 +1,6 @@
 # EasyTeam — Ephemeral Team collaboration
 
-EasyTeam is a privacy-first, ephemeral team collaboration feature built into EasyEditor. It allows two users to communicate in real time through a shared 6-character key. Messages are encrypted client-side using AES-256-CBC before touching the server, and all data is permanently destroyed when the session ends.
+EasyTeam is an ephemeral, two-person chat feature. Messages are encrypted on each device using a shared 256-bit key before they are stored in Firebase.
 
 ---
 
@@ -9,8 +9,8 @@ EasyTeam is a privacy-first, ephemeral team collaboration feature built into Eas
 EasyTeam provides a secure, temporary collaboration channel between two EasyEditor users. The design principles are:
 
 - **End-to-end encrypted** — Messages are encrypted on the sender's device and decrypted on the receiver's device. Firebase only ever stores ciphertext.
-- **Ephemeral** — No message history is retained. When both participants disconnect, the team session and all its data are permanently deleted.
-- **No accounts required** — Access is controlled by a shared 6-character key. No Firebase Authentication or sign-in is needed.
+- **Ephemeral** — Explicit disconnect attempts to delete the room when both participants have left. A scheduled cleanup removes rooms after 10 minutes of inactivity.
+- **No sign-up required** — Firebase anonymous authentication identifies each participant; the shared key must also be kept private.
 - **Minimal footprint** — The feature is additive; it does not modify any existing EasyEditor module or configuration.
 
 ---
@@ -22,14 +22,14 @@ EasyTeam provides a secure, temporary collaboration channel between two EasyEdit
 1. Click the **EasyTeam** button (users icon) in the navigation bar.
 2. The EasyTeam panel slides in from the right side.
 3. Click **"Create Team"**.
-4. A unique 6-character alphanumeric key is generated and displayed.
-5. Share this key with your team partner (verbally, via email, etc.).
+4. A unique 43-character key is generated and displayed.
+5. Share this key with your team partner through a trusted channel.
 6. The panel shows "Waiting for partner to join..." until the other user connects.
 
 ### Joining a Team
 
 1. Click the **EasyTeam** button in the navigation bar.
-2. Enter the 6-character key that was shared with you.
+2. Enter the 43-character key that was shared with you.
 3. Click **"Join"**.
 4. If the key is valid and the team has space, the session becomes active immediately.
 
@@ -46,52 +46,81 @@ EasyTeam provides a secure, temporary collaboration channel between two EasyEdit
 
 - Click **"End Chat"** to disconnect from the team.
 - When either participant disconnects, the other receives a notification that their partner has left.
-- When both participants have disconnected, all session data (messages, metadata, presence) is permanently deleted from Firebase.
-- If a team is created but no one joins within 10 minutes, it is automatically cleaned up.
+- When both participants have disconnected normally, the app attempts to delete the room.
+- Rooms are removed after 10 minutes without a join or message, including active rooms. Cleanup runs periodically, so actual deletion may occur later.
+- Both participants must use an updated EasyEditor version; older six-character sessions are not compatible.
 
 ---
 
 ## Technical Details
 
+### Secure connection required
+
+Both participants need a secure context for Web Crypto. On the machine running
+EasyEditor, `http://localhost:3024` works; on another device, use HTTPS with a
+certificate trusted by that device and valid for the server address. A plain
+HTTP LAN address such as `http://192.168.1.120:3024` cannot encrypt or decrypt
+EasyTeam messages.
+
+For Vite development, see [HTTPS Setup Guide](./HTTPS-SETUP-GUIDE.md). The Docker
+image serves HTTP, so remote Docker access needs an HTTPS reverse proxy with a
+trusted certificate. Do not rely on self-signed development certificates for
+production; both the certificate and the application server must be trusted.
+Tauri development uses HTTP on localhost, which browsers treat as a secure
+context; stop any other server using port 3024 before starting Tauri. To run
+the HTTPS web server alongside it, start the web server with
+`npm run server -- --port 3025` and access it on port 3025. OAuth providers may
+require their development redirect URLs to be configured for that port.
+
+### Firebase configuration
+
+EasyTeam and opt-in analytics use the `easyedit-cloud` Firebase project and its
+`easyeditor-app-rtdb` database. Set `VITE_EASYEDITOR_FIREBASE_API_KEY` and
+`VITE_EASYEDITOR_FIREBASE_APP_ID` to the public Firebase web-app configuration
+before building. See `.env.example` for local development. Vite embeds these
+values at build time; runtime environment variables do not change a built app.
+
+Docker builds accept the same names as build arguments. The Docker publishing
+workflow reads them from GitHub Actions repository variables of those names.
+These are public client identifiers, not service-account credentials. Do not
+put private keys or other secrets in Vite variables or Docker build arguments.
+
+Anonymous Firebase Authentication must be enabled. For this named database,
+deploy the tested rules and scheduled cleanup separately:
+
+```shell
+firebase database:set /.settings/rules database.rules.json --project easyedit-cloud --instance easyeditor-app-rtdb
+npm --prefix functions run build
+firebase deploy --only functions:easyeditor:cleanupEasyTeamRooms --project easyedit-cloud
+```
+
 ### Encryption
 
-EasyTeam uses the existing `stpFileCrypter` module for all encryption operations:
+EasyTeam uses Web Crypto in a secure browser context:
 
 | Parameter | Value |
 |:---|:---|
-| Algorithm | AES-256-CBC |
-| Key Derivation | PBKDF2 |
-| PBKDF2 Iterations | 10,000 |
-| Salt | 128-bit (random, per-encryption) |
-| IV | 128-bit (random, per-encryption) |
-| Encryption Password | The 6-character Chat ID Key |
-
-The encryption functions used are:
-- `encryptTextToBytes(plaintext, chatKey)` — returns a `Uint8Array` containing salt + IV + ciphertext
-- `decryptBytesToText(data, chatKey)` — returns the original plaintext string
+| Algorithm | AES-256-GCM |
+| Key | 256 random bits, encoded as 43 URL-safe base64 characters |
+| Nonce | 96 random bits per message |
+| Payload | Base64-encoded nonce and authenticated ciphertext |
 
 ### Team ID Derivation
 
-Team IDs stored in Firebase are SHA-256 hashes of the chat key (first 16 hex characters). This prevents the key from being exposed through database paths:
-
-```
-chatKey "Ab3xY9" → SHA-256 → "a1b2c3d4e5f6g7h8..." → roomId "a1b2c3d4e5f6g7h8"
-```
-
-Without knowing the original key, discovering a valid team path is computationally infeasible.
+Room IDs are full SHA-256 hashes of the chat key; the key itself is not stored in the database path.
 
 ### Data Flow
 
 **Sending a message:**
 
 ```
-plaintext → encryptTextToBytes(text, chatKey) → Uint8Array → base64 encode → Firebase RTDB
+plaintext → AES-GCM encrypt → base64 encode → Firebase RTDB
 ```
 
 **Receiving a message:**
 
 ```
-Firebase RTDB → base64 decode → Uint8Array → decryptBytesToText(data, chatKey) → plaintext
+Firebase RTDB → base64 decode → AES-GCM decrypt and verify → plaintext
 ```
 
 ### Firebase Realtime Database Structure
@@ -100,9 +129,12 @@ Firebase RTDB → base64 decode → Uint8Array → decryptBytesToText(data, chat
 easyteam/
 └── rooms/
     └── {roomId}/
+        ├── creatorUid: <anonymous Firebase UID>
+        ├── joinerUid: <anonymous Firebase UID, once claimed>
         ├── meta/
         │   ├── status: "waiting" | "active" | "ended"
         │   ├── createdAt: <server_timestamp>
+        │   ├── lastActivity: <server_timestamp>
         │   └── participantCount: 1 | 2
         ├── presence/
         │   ├── creator: true | null
@@ -116,7 +148,7 @@ easyteam/
 
 ### Ephemeral Behaviour
 
-EasyTeam uses a multi-layer cleanup strategy to ensure no data persists:
+EasyTeam uses a multi-layer cleanup strategy:
 
 1. **`onDisconnect` handlers** — Each participant registers a Firebase `onDisconnect().remove()` handler on their presence node. If the client drops unexpectedly (network loss, browser close), Firebase's server automatically removes the presence entry.
 
@@ -125,36 +157,33 @@ EasyTeam uses a multi-layer cleanup strategy to ensure no data persists:
    - If both participants are gone, the entire team node is deleted.
    - If the other participant is still present, the team status is set to "ended".
 
-3. **Scheduled Cloud Function** (`cleanupExpiredRooms`) — Runs every 5 minutes as a safety net:
-   - Deletes teams in "waiting" status older than 10 minutes (abandoned teams).
-   - Deletes teams in "ended" status older than 1 minute (failed client cleanup).
+3. **Scheduled Cloud Function** (`cleanupEasyTeamRooms`) — Runs every minute and transactionally deletes up to 100 rooms that have been idle for at least 10 minutes. Scheduling delays or a backlog may delay deletion.
 
 ### Connection State Management
 
 - A presence indicator is maintained for each participant using Firebase's `onDisconnect` API.
 - When a partner disconnects, the panel displays a notification ("Partner has left the session").
-- If a network disconnection occurs, the panel shows a "Reconnecting..." status indicator. Firebase's SDK handles automatic reconnection.
-- Unexpected disconnections trigger the `onDisconnect` handler within approximately 30 seconds.
+- Firebase's SDK reconnects after network interruptions, but presence may remain offline after reconnection; ending and recreating the session can be necessary.
 
 ### Security Model
 
 | Aspect | Approach |
 |:---|:---|
-| Message confidentiality | AES-256-CBC encryption; only participants with the key can decrypt |
-| Team access control | Room IDs are SHA-256 hashes; guessing a valid path requires knowing the key |
-| Authentication | None required — the shared key IS the access credential |
+| Message confidentiality and integrity | AES-256-GCM; holders of the key can decrypt and create messages |
+| Team access control | Firebase rules restrict reads to the creator and one claimed participant; a person with the room path can claim an empty slot |
+| Authentication | Firebase anonymous authentication, without a user sign-up |
 | Data at rest | Only encrypted ciphertext stored in Firebase; plaintext never persists |
-| Data deletion | Multi-layer cleanup ensures complete destruction |
+| Data deletion | Client cleanup and scheduled idle-room deletion; service backups may have separate retention policies |
 
 ### Error Handling
 
 All errors within EasyTeam are isolated and do not affect other EasyEditor features:
 
 - Invalid key format → client-side validation before any Firebase call
-- Team not found → localized error message in the panel
+- Team unavailable → the server may return a permission error without revealing whether the room exists
 - Team full (2 participants max) → localized error message
-- Encryption/decryption failure → caught internally; error toast shown
-- Network disconnection → automatic reconnection via Firebase SDK
+- Encryption/decryption failure → rejected message or decryption error shown
+- Network disconnection → Firebase SDK reconnects; presence recovery is not guaranteed
 - Unexpected errors → React Error Boundary prevents crashes from propagating
 
 ---

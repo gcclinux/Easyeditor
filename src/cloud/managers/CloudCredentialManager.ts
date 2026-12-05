@@ -290,7 +290,7 @@ export class CloudCredentialManager {
       };
     } catch (error) {
       logger.error('Failed to retrieve legacy credentials:', error);
-      return null;
+      throw new Error(`Failed to retrieve credentials: ${(error as Error).message}`);
     }
   }
 
@@ -303,13 +303,22 @@ export class CloudCredentialManager {
       return [];
     }
 
+    let stored: unknown;
     try {
-      return JSON.parse(storedString);
-    } catch (error) {
-      // If parsing fails, return empty array and clear corrupted data
-      localStorage.removeItem(CLOUD_STORAGE_KEY);
-      return [];
+      stored = JSON.parse(storedString);
+    } catch {
+      throw new Error('Stored cloud credentials are corrupted. The original data has been preserved.');
     }
+
+    if (!Array.isArray(stored) || !stored.every(cred =>
+      cred && typeof cred.provider === 'string' && typeof cred.encrypted === 'string' &&
+      (cred.userId === undefined || typeof cred.userId === 'string') &&
+      (cred.expiresAt === undefined || typeof cred.expiresAt === 'string')
+    )) {
+      throw new Error('Stored cloud credentials are invalid. The original data has been preserved.');
+    }
+
+    return stored;
   }
 
   /**
@@ -380,6 +389,7 @@ export class CloudCredentialManager {
       logger.log('Removed credentials from legacy storage for provider:', provider);
     } catch (error) {
       logger.error('Error removing legacy credentials:', error);
+      throw new Error(`Failed to remove credentials: ${(error as Error).message}`);
     }
   }
 

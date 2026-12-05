@@ -6,6 +6,8 @@ npm-debug.log
 .DS_Store
 .local
 .env
+.env.local
+.env.*.local
 docs-site
 src-tauri/target
 parts

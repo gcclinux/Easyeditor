@@ -4,7 +4,7 @@
   "identifier": "RicardoWagemaker.Easyeditor",
   "build": {
     "beforeBuildCommand": "npm run build",
-    "beforeDevCommand": "npm run dev",
+    "beforeDevCommand": "npm run dev -- --mode tauri",
     "frontendDist": "../dist",
     "devUrl": "http://localhost:3024"
   },

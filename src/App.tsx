@@ -317,10 +317,10 @@ const App = () => {
   // Phase 4: Enhanced Git features
   const [commitModalOpen, setCommitModalOpen] = useState(false);
   const [gitHistoryModalOpen, setGitHistoryModalOpen] = useState(false);
-  const [gitStatus, setGitStatus] = useState<{ branch: string; modifiedCount: number; status: 'clean' | 'modified' | 'conflict' }>({
+  const [gitStatus, setGitStatus] = useState<{ branch: string; modifiedCount: number; status: 'clean' | 'modified' | 'conflict' | 'unknown' }>({
     branch: '',
     modifiedCount: 0,
-    status: 'clean'
+    status: 'unknown'
   });
   const [commitHistory, setCommitHistory] = useState<any[]>([]);
   const [modifiedFiles, setModifiedFiles] = useState<string[]>([]);
@@ -1843,6 +1843,10 @@ const App = () => {
     try {
       // Get modified files
       const status = await gitManager.status();
+      if (status.conflicts?.length) {
+        showToast(`Resolve merge conflicts before committing: ${status.conflicts.join(', ')}`, 'warning');
+        return;
+      }
       const modified = [...status.modified, ...status.staged, ...status.untracked];
       setModifiedFiles(modified);
       setCommitModalOpen(true);
@@ -1854,6 +1858,11 @@ const App = () => {
 
   const handleCommitSubmit = async (message: string, description?: string) => {
     try {
+      const status = await gitManager.status();
+      if (status.conflicts?.length) {
+        showToast(`Resolve merge conflicts before committing: ${status.conflicts.join(', ')}`, 'warning');
+        return;
+      }
       const fullMessage = description ? `${message}\n\n${description}` : message;
       await gitManager.commit(fullMessage);
       showToast('Successfully committed changes!', 'success');
@@ -1970,7 +1979,7 @@ const App = () => {
   // Phase 4: Git status update
   const updateGitStatus = useCallback(async () => {
     if (!isGitRepo || !currentRepoPath) {
-      setGitStatus({ branch: '', modifiedCount: 0, status: 'clean' });
+      setGitStatus({ branch: '', modifiedCount: 0, status: isGitRepo ? 'unknown' : 'clean' });
       return;
     }
 
@@ -1982,12 +1991,11 @@ const App = () => {
       setGitStatus({
         branch: branch || 'main',
         modifiedCount,
-        status: modifiedCount > 0 ? 'modified' : 'clean'
+        status: status.conflicts?.length ? 'conflict' : modifiedCount > 0 ? 'modified' : 'clean'
       });
     } catch (error) {
       console.error('Failed to update git status:', error);
-      // Set default status on error
-      setGitStatus({ branch: '', modifiedCount: 0, status: 'clean' });
+      setGitStatus({ branch: '', modifiedCount: 0, status: 'unknown' });
     }
   }, [isGitRepo, currentRepoPath, gitManager]);
 

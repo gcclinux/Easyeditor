@@ -338,7 +338,7 @@
     "feat_cloud_title": "Cloud-Synchronisierung",
     "feat_cloud_desc": "Nahtlose Synchronisierung mit Google Drive, OneDrive, Dropbox und Box. Halten Sie Ihre Dokumente auf allen Geräten griffbereit.",
     "feat_easyteam_title": "EasyTeam",
-    "feat_easyteam_desc": "Flüchtiger, Ende-zu-Ende verschlüsselter Team-Chat. Teilen Sie einen 6-stelligen Schlüssel und kommunizieren Sie in Echtzeit mit Markdown-Unterstützung. Alle Daten werden nach Sitzungsende gelöscht.",
+    "feat_easyteam_desc": "Flüchtiger, Ende-zu-Ende verschlüsselter Team-Chat. Teilen Sie einen Schlüssel mit 43 Zeichen und kommunizieren Sie in Echtzeit mit Markdown-Unterstützung. Inaktive Räume werden nach 10 Minuten entfernt.",
     "feat_templates_title": "Vorlagenbibliothek",
     "feat_templates_desc": "Starten Sie Ihre Dokumentation mit professionellen Vorlagen für Fehlerberichte, Besprechungsnotizen, Projektpläne und Forschungsarbeiten.",
     "feat_exports_title": "Vielfältige Exporte",
@@ -866,6 +866,7 @@
       "create_room": "Team erstellen",
       "join_room": "Team beitreten",
       "enter_key": "Chat-Schlüssel eingeben...",
+      "compatibility": "Beide Teilnehmer müssen eine aktuelle Version von EasyEditor verwenden.",
       "key_label": "Dein Chat-Schlüssel:",
       "copy_key": "Kopieren",
       "copied": "Kopiert!",
@@ -892,14 +893,15 @@
       "room_not_found": "Raum nicht gefunden. Überprüfe den Schlüssel und versuche es erneut.",
       "room_full": "Dieser Raum ist bereits voll (max. 2 Teilnehmer).",
       "connection_failed": "Verbindung fehlgeschlagen. Bitte erneut versuchen.",
+      "secure_context_required": "EasyTeam benötigt eine sichere Verbindung. Öffne EasyEditor über HTTPS oder verwende localhost auf diesem Gerät.",
       "send_failed": "Nachricht konnte nicht gesendet werden."
     }
   },
   "analytics": {
-    "consent_message": "Hilf mit, EasyEditor zu verbessern, indem du anonyme Nutzungsdaten teilst. Es werden keine persönlichen Daten erfasst — nur welche Funktionen genutzt werden und Fehlerzählungen. Du kannst dies jederzeit unter „Über“ ändern.",
+    "consent_message": "Hilf mit, EasyEditor zu verbessern, indem du Nutzungsereignisse, Fehlermeldungen, App- und Gerätedetails sowie eine anonyme Firebase-Kennung teilst. Du kannst dies jederzeit unter „Über“ ändern.",
     "accept": "Akzeptieren",
     "decline": "Nein danke",
     "toggle_label": "Anonyme Nutzungsanalyse",
-    "toggle_description": "(keine persönlichen Daten werden erfasst)"
+    "toggle_description": "(enthält eine anonyme Firebase-Kennung)"
   }
 }
