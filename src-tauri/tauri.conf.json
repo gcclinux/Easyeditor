@@ -38,7 +38,7 @@
     "targets": "all",
     "publisher": "Ricardo Wagemaker",
     "windows": {
-      "certificateThumbprint": "A9D97675327F7BF344BA308A357E91141A1DDE50",
+      "certificateThumbprint": "D43EB4D4E26A35DB640677893E247E02E3E8A4BA",
       "wix": {
         "template": "./wix/main.wxs"
       }
