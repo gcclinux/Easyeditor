@@ -1,4 +1,4 @@
-// Author: Ricardo Wagemaker
+// Author: EasySmartApps
 
 const path = require('path');
 const fs = require('fs');

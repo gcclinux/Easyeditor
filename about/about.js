@@ -1,4 +1,4 @@
-// Author: Ricardo Wagemaker
+// Author: EasySmartApps
 
 document.addEventListener('DOMContentLoaded', () => {
     // Safe close button hookup

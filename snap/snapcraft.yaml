@@ -1,5 +1,5 @@
 name: easyeditor
-base: core24
+base: core26
 version: '2.6.0'
 summary: Easy Markdown Editor
 description: |
@@ -30,10 +30,10 @@ source-code: https://github.com/gcclinux/easyeditor
 issues: https://github.com/gcclinux/easyeditor/issues
 donation: https://github.com/sponsors/gcclinux
 
-# The arm64 placeholder is substituted at build time by snap/generate-snapcraft.sh
+# The amd64 placeholder is substituted at build time by snap/generate-snapcraft.sh
 # with the host machine's Debian architecture (e.g. amd64, arm64).
 platforms:
-  arm64:
+  amd64:
 
 # NOTE: The gnome extension automatically provides a layout for webkit2gtk-4.1
 # binding $SNAP/gnome-platform/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/webkit2gtk-4.1
@@ -55,12 +55,6 @@ apps:
       - browser-support
       - password-manager-service
 
-package-repositories:
-  - type: apt
-    components: [main]
-    suites: [noble]
-    key-id: 78E1918602959B9C59103100F1831DDAFC42E99D
-    url: http://ppa.launchpad.net/snappy-dev/snapcraft-daily/ubuntu
 
 parts:
   build-app:
@@ -89,11 +83,19 @@ parts:
       # which conflicts with build tools. Unset it for the build phase.
       unset LD_LIBRARY_PATH
 
+      # Ubuntu 24.04 ships Node 18; the dependencies need Node >= 20.
+      if ! node --version | grep -qE '^v(2[0-9]|[3-9][0-9])\.'; then
+        curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+        apt-get install -y nodejs
+      fi
+
       # Install Rust via rustup (not as a build-snap to avoid glibc conflicts)
       if [ ! -f "$HOME/.cargo/bin/rustup" ]; then
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable
       fi
       export PATH="$HOME/.cargo/bin:$PATH"
+      # rustup may exist without a toolchain (e.g. interrupted earlier install)
+      rustup default stable
 
       # Verify tools
       rustc --version

@@ -1,6 +1,6 @@
 name: easyeditor
-base: core24
-version: '2.5.0'
+base: core26
+version: '2.6.0'
 summary: Easy Markdown Editor
 description: |
   Easyeditor is a robust Markdown editor designed for developers and writers.
@@ -55,12 +55,6 @@ apps:
       - browser-support
       - password-manager-service
 
-package-repositories:
-  - type: apt
-    components: [main]
-    suites: [noble]
-    key-id: 78E1918602959B9C59103100F1831DDAFC42E99D
-    url: http://ppa.launchpad.net/snappy-dev/snapcraft-daily/ubuntu
 
 parts:
   build-app:
@@ -89,11 +83,19 @@ parts:
       # which conflicts with build tools. Unset it for the build phase.
       unset LD_LIBRARY_PATH
 
+      # Ubuntu 24.04 ships Node 18; the dependencies need Node >= 20.
+      if ! node --version | grep -qE '^v(2[0-9]|[3-9][0-9])\.'; then
+        curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+        apt-get install -y nodejs
+      fi
+
       # Install Rust via rustup (not as a build-snap to avoid glibc conflicts)
       if [ ! -f "$HOME/.cargo/bin/rustup" ]; then
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable
       fi
       export PATH="$HOME/.cargo/bin:$PATH"
+      # rustup may exist without a toolchain (e.g. interrupted earlier install)
+      rustup default stable
 
       # Verify tools
       rustc --version
