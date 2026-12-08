@@ -52,3 +52,4 @@ src/services/oauth/__tests__/
 graphify-out/
 flatpak/repo-binary/
 flatpak/easyeditor-2.6.0-1.x86_64.flatpak
+flatpak/easyeditor-2.6.0-1.aarch64.flatpak

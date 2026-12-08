@@ -15,7 +15,7 @@ echo "Building EasyEditor Flatpak from binary..."
 flatpak install --user -y flathub org.gnome.Platform//51 org.gnome.Sdk//51
 
 # Build the Flatpak from pre-built binary
-flatpak-builder --user --install --force-clean --repo=repo-binary build-dir-binary uk.co.easysmartapps.EasyEditor.yml
+flatpak-builder --user --install --force-clean --disable-rofiles-fuse --repo=repo-binary build-dir-binary uk.co.easysmartapps.EasyEditor.yml
 
 # Create distributable package
 flatpak build-bundle repo-binary easyeditor-binary-$(date +%Y%m%d).flatpak uk.co.easysmartapps.EasyEditor
