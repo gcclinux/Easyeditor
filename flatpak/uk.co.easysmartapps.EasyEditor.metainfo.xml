@@ -1,22 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>io.github.gcclinux.EasyEditor</id>
+  <id>uk.co.easysmartapps.EasyEditor</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
-  <name>Easyedit</name>
-  <summary>Simple Markdown editor</summary>
+  <name>Easyeditor</name>
+  <summary>Enhanced Markdown editor</summary>
   <description>
-    <p>Easyedit is an easy Markdown editor that lets you write and preview in real time, save/load .md files, and export to HTML &amp; PDF.</p>
+    <p>Easyeditor is an enhanced easy Markdown editor that lets you write and preview in real time, save/load .md files, and export to HTML &amp; PDF.</p>
   </description>
-  <launchable type="desktop-id">io.github.gcclinux.EasyEditor.desktop</launchable>
+  <launchable type="desktop-id">uk.co.easysmartapps.EasyEditor.desktop</launchable>
   <url type="homepage">https://github.com/gcclinux/EasyEditor</url>
   <!-- Screenshots are omitted in CI to avoid network mirroring; Flathub will host them separately. -->
-  <developer_name>Ricardo Wagemaker</developer_name>
+  <developer_name>EasySmartApps</developer_name>
   <releases>
+  <release version="1.6.0" date="2026-12-08"/>
     <release version="1.5.1" date="2025-12-15"/>
     <release version="1.4.2" date="2025-10-19"/>
   </releases>
   <provides>
-    <id>io.github.gcclinux.EasyEditor.desktop</id>
+    <id>uk.co.easysmartapps.EasyEditor.desktop</id>
   </provides>
 </component>

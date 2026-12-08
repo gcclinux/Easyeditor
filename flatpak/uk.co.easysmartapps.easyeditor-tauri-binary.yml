@@ -1,0 +1,32 @@
+id: uk.co.easysmartapps.EasyEditor
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+command: easyeditor
+rename-icon: uk.co.easysmartapps.EasyEditor
+finish-args:
+  - --share=ipc
+  - --socket=x11
+  - --socket=wayland
+  - --socket=pulseaudio
+  - --share=network
+  - --device=dri
+  - --filesystem=host
+  - --talk-name=org.freedesktop.Notifications
+modules:
+  - name: EasyEditor
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 easyeditor /app/bin/easyeditor
+      - install -Dm644 uk.co.easysmartapps.EasyEditor.desktop /app/share/applications/uk.co.easysmartapps.EasyEditor.desktop
+      - install -Dm644 easyeditor128.png /app/share/icons/hicolor/128x128/apps/uk.co.easysmartapps.EasyEditor.png
+      - install -Dm644 uk.co.easysmartapps.EasyEditor.metainfo.xml /app/share/metainfo/uk.co.easysmartapps.EasyEditor.metainfo.xml
+    sources:
+      - type: file
+        path: ../src-tauri/target/release/easyeditor
+      - type: file
+        path: uk.co.easysmartapps.EasyEditor.desktop
+      - type: file
+        path: ../public/easyeditor128.png
+      - type: file
+        path: uk.co.easysmartapps.EasyEditor.metainfo.xml

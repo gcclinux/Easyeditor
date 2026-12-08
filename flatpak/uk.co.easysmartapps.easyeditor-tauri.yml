@@ -1,4 +1,4 @@
-id: io.github.gcclinux.EasyEditor
+id: uk.co.easysmartapps.EasyEditor
 runtime: org.freedesktop.Platform
 runtime-version: '24.08'
 sdk: org.freedesktop.Sdk
@@ -6,7 +6,7 @@ sdk-extensions:
   - org.freedesktop.Sdk.Extension.rust-stable
   - org.freedesktop.Sdk.Extension.node20
 command: easyeditor
-rename-icon: io.github.gcclinux.EasyEditor
+rename-icon: uk.co.easysmartapps.EasyEditor
 finish-args:
   - --share=ipc
   - --socket=x11
@@ -34,12 +34,16 @@ modules:
       # Install the binary
       - install -Dm755 src-tauri/target/release/easyeditor /app/bin/easyeditor
       # Install desktop file
-      - install -Dm644 linux/io.github.gcclinux.EasyEditor.desktop /app/share/applications/io.github.gcclinux.EasyEditor.desktop
+      - install -Dm644 uk.co.easysmartapps.EasyEditor.desktop /app/share/applications/uk.co.easysmartapps.EasyEditor.desktop
       # Install icon
-      - install -Dm644 public/easyeditor128.png /app/share/icons/hicolor/128x128/apps/io.github.gcclinux.EasyEditor.png
+      - install -Dm644 public/easyeditor128.png /app/share/icons/hicolor/128x128/apps/uk.co.easysmartapps.EasyEditor.png
       # Install metainfo
-      - install -Dm644 linux/io.github.gcclinux.EasyEditor.metainfo.xml /app/share/metainfo/io.github.gcclinux.EasyEditor.metainfo.xml
+      - install -Dm644 uk.co.easysmartapps.EasyEditor.metainfo.xml /app/share/metainfo/uk.co.easysmartapps.EasyEditor.metainfo.xml
     sources:
       - type: git
         url: https://github.com/gcclinux/EasyEditor.git
-        tag: 1.5.1
+        tag: 1.6.0
+      - type: file
+        path: uk.co.easysmartapps.EasyEditor.desktop
+      - type: file
+        path: uk.co.easysmartapps.EasyEditor.metainfo.xml
