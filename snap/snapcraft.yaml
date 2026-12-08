@@ -30,10 +30,10 @@ source-code: https://github.com/gcclinux/easyeditor
 issues: https://github.com/gcclinux/easyeditor/issues
 donation: https://github.com/sponsors/gcclinux
 
-# The amd64 placeholder is substituted at build time by snap/generate-snapcraft.sh
+# The arm64 placeholder is substituted at build time by snap/generate-snapcraft.sh
 # with the host machine's Debian architecture (e.g. amd64, arm64).
 platforms:
-  amd64:
+  arm64:
 
 # NOTE: The gnome extension automatically provides a layout for webkit2gtk-4.1
 # binding $SNAP/gnome-platform/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/webkit2gtk-4.1
@@ -82,6 +82,11 @@ parts:
       # The gnome extension injects LD_LIBRARY_PATH pointing to the gnome-sdk
       # which conflicts with build tools. Unset it for the build phase.
       unset LD_LIBRARY_PATH
+      # Without LD_LIBRARY_PATH, ld resolves transitive deps of the SDK libs
+      # (e.g. libgdk_pixbuf -> libglycin) against older system copies in
+      # /usr/lib, causing undefined references. Point ld at the SDK instead.
+      SDK_LIB="${SNAPCRAFT_GNOME_SDK%/}/usr/lib/${CRAFT_ARCH_TRIPLET_BUILD_FOR}"
+      export RUSTFLAGS="${RUSTFLAGS:-} -C link-arg=-Wl,-rpath-link,${SDK_LIB} -C link-arg=-L${SDK_LIB}"
 
       # Ubuntu 24.04 ships Node 18; the dependencies need Node >= 20.
       if ! node --version | grep -qE '^v(2[0-9]|[3-9][0-9])\.'; then
