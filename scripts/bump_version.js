@@ -69,15 +69,16 @@ if (fs.existsSync(tauriConfPath)) {
     console.log(`  ✓ Updated src-tauri/tauri.conf.json`);
 }
 
-// 5. snap/snapcraft.yaml
-const snapPath = path.join(rootDir, 'snap/snapcraft.yaml');
-if (fs.existsSync(snapPath)) {
-    let snap = fs.readFileSync(snapPath, 'utf8');
-    snap = snap.replace(/^version:\s*['"]?[^'\n\r]+['"]?/m, `version: '${newVersion}'`);
-    fs.writeFileSync(snapPath, snap);
-    console.log(`  ✓ Updated snap/snapcraft.yaml`);
+// 5. snap/snapcraft.yaml (generated) and snap/snapcraft.yaml.in (template)
+for (const name of ['snap/snapcraft.yaml', 'snap/snapcraft.yaml.in']) {
+    const snapPath = path.join(rootDir, name);
+    if (fs.existsSync(snapPath)) {
+        let snap = fs.readFileSync(snapPath, 'utf8');
+        snap = snap.replace(/^version:\s*['"]?[^'\n\r]+['"]?/m, `version: '${newVersion}'`);
+        fs.writeFileSync(snapPath, snap);
+        console.log(`  ✓ Updated ${name}`);
+    }
 }
-
 // 6. release/latest.json
 const latestPath = path.join(rootDir, 'release/latest.json');
 if (fs.existsSync(latestPath)) {
