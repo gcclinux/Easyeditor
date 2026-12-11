@@ -2,7 +2,7 @@
 
  
 
-[🏠 Home](https://easysmartapps.co.uk/) | [💻 Code](https://github.com/gcclinux/easyeditor.git) | [🌐 WebApp](https://easyedit-cloud.web.app/) | [📑 Menu Reference](docs/MENU.md)
+[🏠 Home](https://easyeditor.co.uk/) | [💻 Code](https://github.com/gcclinux/easyeditor.git) | [🌐 WebApp](https://easyedit-cloud.web.app/) | [Shortcuts](https://easysmartapps.co.uk/easyeditor-shortcuts) | [Manual](https://easysmartapps.co.uk/easyeditor-manual)
 
 **The Ultimate Real-Time Markdown Editor for Professionals, Developers & Writers**
 
