@@ -322,8 +322,10 @@
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* Mobile Modal Overrides: Bottom-sheet / Full-width responsive modals */
-.mobile-shell .modal-overlay {
+/* Mobile Modal Overrides: Bottom-sheet / Full-width responsive modals
+   (Applies to both .mobile-shell and body.mobile-ui for createPortal modals) */
+.mobile-shell .modal-overlay,
+body.mobile-ui .modal-overlay {
   align-items: flex-end !important;
   justify-content: center !important;
   padding: 0 !important;
@@ -331,8 +333,11 @@
 }
 
 .mobile-shell .modal-overlay > div,
+body.mobile-ui .modal-overlay > div,
 .mobile-shell .modal-dialog,
+body.mobile-ui .modal-dialog,
 .mobile-shell .modal-content,
+body.mobile-ui .modal-content,
 .mobile-shell .file-name-modal,
 .mobile-shell .save-location-modal,
 .mobile-shell .templates-modal,
@@ -368,12 +373,23 @@
 .mobile-shell .modal-overlay input[type="url"],
 .mobile-shell .modal-overlay input[type="email"],
 .mobile-shell .modal-overlay textarea,
-.mobile-shell .modal-overlay select {
+.mobile-shell .modal-overlay select,
+body.mobile-ui .modal-overlay input[type="text"],
+body.mobile-ui .modal-overlay input[type="password"],
+body.mobile-ui .modal-overlay input[type="url"],
+body.mobile-ui .modal-overlay input[type="email"],
+body.mobile-ui .modal-overlay textarea,
+body.mobile-ui .modal-overlay select {
   width: 100% !important;
   max-width: 100% !important;
   min-width: 0 !important;
   box-sizing: border-box !important;
   font-size: 16px !important;
+}
+
+body.mobile-ui .api-agents-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
 }
 
 .mobile-shell .templates-tiles-grid,

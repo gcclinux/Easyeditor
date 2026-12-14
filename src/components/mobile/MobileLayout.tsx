@@ -121,6 +121,14 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
   hasOpenOverlayRef.current = hasOpenOverlay;
   onCloseTopOverlayRef.current = onCloseTopOverlay;
 
+  // Mark document.body so createPortal modals (APIModal, AboutModal, etc.) also receive mobile styles
+  useEffect(() => {
+    document.body.classList.add('mobile-ui');
+    return () => {
+      document.body.classList.remove('mobile-ui');
+    };
+  }, []);
+
   // Guard Android hardware/system Back button:
   // 1. Close open drawer, side panel, or modal if one is open.
   // 2. Otherwise keep the user on the main screen instead of closing the app.

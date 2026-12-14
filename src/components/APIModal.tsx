@@ -175,7 +175,7 @@ export function APIModal({ open, onClose, showToast }: APIModalProps) {
         <div style={{ padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
 
           {/* Agent selector tiles */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px' }}>
+          <div className="api-agents-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px' }}>
             {AGENTS.map(a => {
               const selected = agent === a.id;
               return (
