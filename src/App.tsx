@@ -128,6 +128,8 @@ import { saveCustomTheme } from './customThemeManager';
 import CloneModal from './components/CloneModal';
 import ImportMDModal from './components/ImportMDModal';
 import FileBrowserModal from './components/FileBrowserModal';
+import { useIsMobile } from './utils/useIsMobile';
+import { MobileLayout } from './components/mobile/MobileLayout';
 import GitCredentialsModal from './components/GitCredentialsModal';
 import MasterPasswordModal from './components/MasterPasswordModal';
 import SaveLocationModal from './components/SaveLocationModal';
@@ -241,6 +243,15 @@ const App = () => {
   const easyNotesButtonRef = useRef<HTMLButtonElement | null>(null);
   const [isEditFull, setIsEditFull] = useState<boolean>(false);
   const [isPreviewFull, setIsPreviewFull] = useState<boolean>(false);
+  const { isMobile } = useIsMobile();
+
+  // Mobile does not use Split View; default to Edit Mode when entering mobile layout
+  useEffect(() => {
+    if (isMobile && !isEditFull && !isPreviewFull) {
+      setIsEditFull(true);
+      setIsPreviewFull(false);
+    }
+  }, [isMobile, isEditFull, isPreviewFull]);
 
   const [passwordModalConfig, setPasswordModalConfig] = useState<{
     open: boolean;
@@ -2660,153 +2671,96 @@ const App = () => {
     }
   };
 
-  return (
-    <div className={`container${studioCleanMode ? ' studio-clean-mode' : ''}`}>
-      <div className="menubar">
-        <div className="dropdown-container">
-          <button
-            className="help-menubar-btn"
-            onClick={() => {
-              closeAllDropdowns();
-              setShowEasyNotesSidebar(false);
-              trackFeature('file', 'open');
-              setShowFileModal(true);
-            }}
-            title={t('menu.file')}
-          >
-            <FaFileImport /> &nbsp; {t('menu.file')}
-          </button>
-        </div>
-        {/* EasyNotes Feature - Controlled by feature flag */}
-        {isFeatureEnabled('EASY_NOTES') && (
-          <div className="dropdown-container">
-            <button
-              className="help-menubar-btn"
-              ref={el => { easyNotesButtonRef.current = el; }}
-              onClick={(e) => {
-                e.preventDefault();
-                closeAllDropdowns();
-                if (!showEasyNotesSidebar) trackFeature('easynotes', 'open');
-                setShowEasyNotesSidebar(!showEasyNotesSidebar);
-              }}
-              title="EasyNotes"
-              style={{ backgroundColor: showEasyNotesSidebar ? '#4a5568' : undefined }}
-            >
-              <FaStickyNote /> &nbsp; EasyNotes
-            </button>
-          </div>
-        )}
-        <div className="dropdown-container">
-          <button
-            className="help-menubar-btn"
-            onClick={(e) => {
-              e.preventDefault();
-              closeAllDropdowns();
-              if (!showEasyAIPanel) trackFeature('easyai', 'open');
-              setShowEasyAIPanel(!showEasyAIPanel);
-            }}
-            title="EasyAI — Bring Your Own Key (Gemini, Claude, Bedrock, Ollama)"
-            style={{ backgroundColor: showEasyAIPanel ? '#4a5568' : undefined }}
-          >
-            <FaRobot /> &nbsp; EasyAI
-          </button>
-        </div>
-        {isFeatureEnabled('EASY_TEAM') && (
-          <div className="dropdown-container">
-            <button
-              className="help-menubar-btn"
-              onClick={(e) => {
-                e.preventDefault();
-                closeAllDropdowns();
-                if (!showEasyTeamPanel) trackFeature('easyteam', 'open');
-                setShowEasyTeamPanel(!showEasyTeamPanel);
-              }}
-              title="EasyTeam"
-              style={{ backgroundColor: showEasyTeamPanel ? '#4a5568' : undefined, position: 'relative' }}
-            >
-              <FaUsers /> &nbsp; EasyTeam
-            </button>
-          </div>
-        )}
-        <div className="dropdown-container">
-          <button
-            className="help-menubar-btn"
-            onClick={() => {
-              closeAllDropdowns();
-              setShowEasyNotesSidebar(false);
-              trackFeature('git', 'open');
-              setShowGitModal(true);
-            }}
-            title="Git Operations"
-          >
-            <FaCodeBranch /> &nbsp; EasyGit
-          </button>
-        </div>
-        {isGitRepo && (
-          <GitStatusIndicator
-            isActive={isGitRepo}
-            branchName={gitStatus.branch}
-            modifiedCount={gitStatus.modifiedCount}
-            status={gitStatus.status}
-          />
-        )}
-        {/* Cloud note display removed - note name now shown in title bar only */}
-        {/* Regular file display removed - filename now shown in title bar only */}
-        {/* If there was a display for currentFilePath here, it has been removed */}
-        <button
-          className="menu-item fixed-menubar-btn"
-          onClick={toggleView}
-          title={getCurrentViewMode()}
-        >
-          {getCurrentViewMode()}
-        </button>
-        <button
-          className="menu-item fixed-menubar-btn"
-          onClick={() => {
-            trackFeature('undo', 'use');
-            handleUndo(historyIndex, documentHistory, setHistoryIndex, setEditorContent, cursorPositionRef);
-          }}
-          disabled={historyIndex <= 0}
-          title={t('menu.undo')}
-        >
-          <FaUndo /> &nbsp; {t('menu.undo')}
-        </button>
-        <button
-          className="menu-item fixed-menubar-btn"
-          onClick={() => {
-            trackFeature('redo', 'use');
-            handleRedo(historyIndex, documentHistory, setHistoryIndex, setEditorContent, cursorPositionRef);
-          }}
-          disabled={historyIndex >= documentHistory.length - 1}
-          title={t('menu.redo')}
-        >
-          <FaRedo /> &nbsp; {t('menu.redo')}
-        </button>
-        <div className="dropdown-container">
-          <button
-            className="menu-item fixed-menubar-btn compact"
-            onClick={() => {
-              cacheSelection();
-              closeAllDropdowns();
-              setShowEasyNotesSidebar(false);
-              updateConnectedProviders();
-              trackFeature('export', 'open');
-              setShowExportModal(true);
-            }}
-            title={t('menu.exports')}
-          >
-            <FaDownload /> &nbsp; {t('menu.exports')}
-          </button>
-        </div>
-        <div className="dropdown-container">
-          <button
-            className="menu-item fixed-menubar-btn support-btn"
-            onClick={handleOpenStripeSupport}
-            title={`${t('menu.support')} ($5)`}
-          >
-            <FaHeart className="support-heart-icon" /> {t('menu.support')}
-          </button>
-        </div>
+  const mobileDocTitle = currentCloudNote
+    ? `${currentCloudNote.hasUnsavedChanges ? '• ' : ''}${currentCloudNote.title}`
+    : currentFilePath
+      ? (currentFilePath.split(/[/\\]/).pop() || currentFilePath)
+      : 'Untitled';
+
+  const hasOpenMobileOverlay = Boolean(
+    showEasyNotesSidebar ||
+    showEasyAIPanel ||
+    showEasyTeamPanel ||
+    showFileModal ||
+    showGitModal ||
+    showExportModal ||
+    showTaskModal ||
+    showFormattingModal ||
+    showInsertModal ||
+    showImagesModal ||
+    showTablesModal ||
+    showFootnoteModal ||
+    showAutoModal ||
+    showTemplatesModal ||
+    showMermaidModal ||
+    showUMLModal ||
+    showSymbolsModal ||
+    showIconsModal ||
+    themeOpen ||
+    importThemeOpen ||
+    featuresOpen ||
+    languageOpen ||
+    aboutOpen ||
+    tableModalOpen ||
+    ganttModalOpen ||
+    timelineModalOpen ||
+    importMDModalOpen ||
+    cloneModalOpen ||
+    fileBrowserModalOpen ||
+    commitModalOpen ||
+    gitHistoryModalOpen ||
+    saveLocationModalOpen ||
+    fileNameModalOpen ||
+    showTransferMDModal ||
+    showStudioModal ||
+    updateModalOpen ||
+    confirmModalConfig.open ||
+    passwordModalConfig.open
+  );
+
+  const closeTopMobileOverlay = () => {
+    if (confirmModalConfig.open) { setConfirmModalConfig(prev => ({ ...prev, open: false })); return; }
+    if (passwordModalConfig.open) { setPasswordModalConfig(prev => ({ ...prev, open: false })); return; }
+    if (fileNameModalOpen) { setFileNameModalOpen(false); return; }
+    if (saveLocationModalOpen) { setSaveLocationModalOpen(false); return; }
+    if (importThemeOpen) { setImportThemeOpen(false); return; }
+    if (themeOpen) { setThemeOpen(false); return; }
+    if (featuresOpen) { setFeaturesOpen(false); return; }
+    if (languageOpen) { setLanguageOpen(false); return; }
+    if (aboutOpen) { setAboutOpen(false); return; }
+    if (tableModalOpen) { setTableModalOpen(false); return; }
+    if (ganttModalOpen) { setGanttModalOpen(false); return; }
+    if (timelineModalOpen) { setTimelineModalOpen(false); return; }
+    if (importMDModalOpen) { setImportMDModalOpen(false); return; }
+    if (cloneModalOpen) { setCloneModalOpen(false); return; }
+    if (fileBrowserModalOpen) { setFileBrowserModalOpen(false); return; }
+    if (commitModalOpen) { setCommitModalOpen(false); return; }
+    if (gitHistoryModalOpen) { setGitHistoryModalOpen(false); return; }
+    if (showTransferMDModal) { setShowTransferMDModal(false); return; }
+    if (showStudioModal) { setShowStudioModal(false); return; }
+    if (updateModalOpen) { setUpdateModalOpen(false); return; }
+    if (showTaskModal) { setShowTaskModal(false); return; }
+    if (showFormattingModal) { setShowFormattingModal(false); return; }
+    if (showInsertModal) { setShowInsertModal(false); return; }
+    if (showImagesModal) { setShowImagesModal(false); return; }
+    if (showTablesModal) { setShowTablesModal(false); return; }
+    if (showFootnoteModal) { setShowFootnoteModal(false); return; }
+    if (showAutoModal) { setShowAutoModal(false); return; }
+    if (showTemplatesModal) { setShowTemplatesModal(false); return; }
+    if (showMermaidModal) { setShowMermaidModal(false); return; }
+    if (showUMLModal) { setShowUMLModal(false); return; }
+    if (showSymbolsModal) { setShowSymbolsModal(false); return; }
+    if (showIconsModal) { setShowIconsModal(false); return; }
+    if (showExportModal) { setShowExportModal(false); return; }
+    if (showGitModal) { setShowGitModal(false); return; }
+    if (showFileModal) { setShowFileModal(false); return; }
+    if (showEasyNotesSidebar) { setShowEasyNotesSidebar(false); return; }
+    if (showEasyAIPanel) { setShowEasyAIPanel(false); return; }
+    if (showEasyTeamPanel) { setShowEasyTeamPanel(false); return; }
+  };
+
+  const sharedWorkspace = (
+    <>
 
 
         {/* Git Modal */}
@@ -3210,7 +3164,8 @@ const App = () => {
           repoPath={currentRepoPath || ''}
         />
 
-        <div className="menubar-bottom">
+        {!isMobile && (
+          <div className="menubar-bottom">
           <div className="dropdown-container">
             <button
               className="button-mermaid"
@@ -3343,6 +3298,7 @@ const App = () => {
             </button>
           </div>
         </div>
+        )}
 
         {/* Modal Generators */}
         <TableGenerator
@@ -3912,6 +3868,301 @@ const App = () => {
           availVersion={availVersion}
           releaseDate={releaseDate}
         />
+    </>
+  );
+
+  if (isMobile) {
+    return (
+      <MobileLayout
+        t={t}
+        documentTitle={mobileDocTitle}
+        isReadMode={isPreviewFull}
+        onSetEditMode={() => {
+          setIsEditFull(true);
+          setIsPreviewFull(false);
+        }}
+        onSetReadMode={() => {
+          setIsEditFull(false);
+          setIsPreviewFull(true);
+        }}
+        canUndo={historyIndex > 0}
+        canRedo={historyIndex < documentHistory.length - 1}
+        onUndo={() => {
+          trackFeature('undo', 'use');
+          handleUndo(historyIndex, documentHistory, setHistoryIndex, setEditorContent, cursorPositionRef);
+        }}
+        onRedo={() => {
+          trackFeature('redo', 'use');
+          handleRedo(historyIndex, documentHistory, setHistoryIndex, setEditorContent, cursorPositionRef);
+        }}
+        isGitRepo={isGitRepo}
+        showEasyNotes={showEasyNotesSidebar}
+        showEasyAI={showEasyAIPanel}
+        showEasyTeam={showEasyTeamPanel}
+        easyNotesEnabled={isFeatureEnabled('EASY_NOTES')}
+        easyTeamEnabled={isFeatureEnabled('EASY_TEAM')}
+        onOpenFile={() => {
+          closeAllDropdowns();
+          setShowEasyNotesSidebar(false);
+          trackFeature('file', 'open');
+          setShowFileModal(true);
+        }}
+        onToggleEasyNotes={() => {
+          closeAllDropdowns();
+          if (!showEasyNotesSidebar) trackFeature('easynotes', 'open');
+          setShowEasyNotesSidebar(!showEasyNotesSidebar);
+        }}
+        onToggleEasyAI={() => {
+          closeAllDropdowns();
+          if (!showEasyAIPanel) trackFeature('easyai', 'open');
+          setShowEasyAIPanel(!showEasyAIPanel);
+        }}
+        onToggleEasyTeam={() => {
+          closeAllDropdowns();
+          if (!showEasyTeamPanel) trackFeature('easyteam', 'open');
+          setShowEasyTeamPanel(!showEasyTeamPanel);
+        }}
+        onOpenGit={() => {
+          closeAllDropdowns();
+          setShowEasyNotesSidebar(false);
+          trackFeature('git', 'open');
+          setShowGitModal(true);
+        }}
+        onOpenExports={() => {
+          cacheSelection();
+          closeAllDropdowns();
+          setShowEasyNotesSidebar(false);
+          updateConnectedProviders();
+          trackFeature('export', 'open');
+          setShowExportModal(true);
+        }}
+        onOpenSupport={handleOpenStripeSupport}
+        onOpenTasks={() => {
+          cacheSelection();
+          closeAllDropdowns();
+          setShowEasyNotesSidebar(false);
+          trackFeature('task', 'open');
+          setShowTaskModal(true);
+        }}
+        onOpenFormatting={() => {
+          cacheSelection();
+          closeAllDropdowns();
+          trackFeature('formatting', 'open');
+          setShowFormattingModal(true);
+        }}
+        onOpenInsert={() => {
+          cacheSelection();
+          closeAllDropdowns();
+          trackFeature('insert', 'open');
+          setShowInsertModal(true);
+        }}
+        onOpenImages={() => {
+          cacheSelection();
+          closeAllDropdowns();
+          trackFeature('image', 'open');
+          setShowImagesModal(true);
+        }}
+        onOpenTables={() => {
+          cacheSelection();
+          closeAllDropdowns();
+          trackFeature('table', 'open');
+          setShowTablesModal(true);
+        }}
+        onOpenFootnotes={() => {
+          cacheSelection();
+          closeAllDropdowns();
+          trackFeature('footnote', 'open');
+          setShowFootnoteModal(true);
+        }}
+        onOpenExtra={() => {
+          cacheSelection();
+          closeAllDropdowns();
+          trackFeature('extra', 'open');
+          setShowAutoModal(true);
+        }}
+        onOpenTemplates={() => {
+          cacheSelection();
+          closeAllDropdowns();
+          trackFeature('template', 'open');
+          setShowTemplatesModal(true);
+        }}
+        onOpenMermaid={() => {
+          cacheSelection();
+          closeAllDropdowns();
+          trackFeature('diagram', 'open', { type: 'mermaid' });
+          setShowMermaidModal(true);
+        }}
+        onOpenUML={() => {
+          cacheSelection();
+          closeAllDropdowns();
+          trackFeature('diagram', 'open', { type: 'uml' });
+          setShowUMLModal(true);
+        }}
+        onOpenSymbols={() => {
+          cacheSelection();
+          closeAllDropdowns();
+          trackFeature('symbol', 'open');
+          setShowSymbolsModal(true);
+        }}
+        onOpenIcons={() => {
+          cacheSelection();
+          closeAllDropdowns();
+          trackFeature('icon', 'open');
+          setShowIconsModal(true);
+        }}
+        hasOpenOverlay={hasOpenMobileOverlay}
+        onCloseTopOverlay={closeTopMobileOverlay}
+      >
+        {sharedWorkspace}
+      </MobileLayout>
+    );
+  }
+
+  return (
+    <div className={`container${studioCleanMode ? ' studio-clean-mode' : ''}`}>
+      <div className="menubar">
+        <div className="dropdown-container">
+          <button
+            className="help-menubar-btn"
+            onClick={() => {
+              closeAllDropdowns();
+              setShowEasyNotesSidebar(false);
+              trackFeature('file', 'open');
+              setShowFileModal(true);
+            }}
+            title={t('menu.file')}
+          >
+            <FaFileImport /> &nbsp; {t('menu.file')}
+          </button>
+        </div>
+        {/* EasyNotes Feature - Controlled by feature flag */}
+        {isFeatureEnabled('EASY_NOTES') && (
+          <div className="dropdown-container">
+            <button
+              className="help-menubar-btn"
+              ref={el => { easyNotesButtonRef.current = el; }}
+              onClick={(e) => {
+                e.preventDefault();
+                closeAllDropdowns();
+                if (!showEasyNotesSidebar) trackFeature('easynotes', 'open');
+                setShowEasyNotesSidebar(!showEasyNotesSidebar);
+              }}
+              title="EasyNotes"
+              style={{ backgroundColor: showEasyNotesSidebar ? '#4a5568' : undefined }}
+            >
+              <FaStickyNote /> &nbsp; EasyNotes
+            </button>
+          </div>
+        )}
+        <div className="dropdown-container">
+          <button
+            className="help-menubar-btn"
+            onClick={(e) => {
+              e.preventDefault();
+              closeAllDropdowns();
+              if (!showEasyAIPanel) trackFeature('easyai', 'open');
+              setShowEasyAIPanel(!showEasyAIPanel);
+            }}
+            title="EasyAI — Bring Your Own Key (Gemini, Claude, Bedrock, Ollama)"
+            style={{ backgroundColor: showEasyAIPanel ? '#4a5568' : undefined }}
+          >
+            <FaRobot /> &nbsp; EasyAI
+          </button>
+        </div>
+        {isFeatureEnabled('EASY_TEAM') && (
+          <div className="dropdown-container">
+            <button
+              className="help-menubar-btn"
+              onClick={(e) => {
+                e.preventDefault();
+                closeAllDropdowns();
+                if (!showEasyTeamPanel) trackFeature('easyteam', 'open');
+                setShowEasyTeamPanel(!showEasyTeamPanel);
+              }}
+              title="EasyTeam"
+              style={{ backgroundColor: showEasyTeamPanel ? '#4a5568' : undefined, position: 'relative' }}
+            >
+              <FaUsers /> &nbsp; EasyTeam
+            </button>
+          </div>
+        )}
+        <div className="dropdown-container">
+          <button
+            className="help-menubar-btn"
+            onClick={() => {
+              closeAllDropdowns();
+              setShowEasyNotesSidebar(false);
+              trackFeature('git', 'open');
+              setShowGitModal(true);
+            }}
+            title="Git Operations"
+          >
+            <FaCodeBranch /> &nbsp; EasyGit
+          </button>
+        </div>
+        {isGitRepo && (
+          <GitStatusIndicator
+            isActive={isGitRepo}
+            branchName={gitStatus.branch}
+            modifiedCount={gitStatus.modifiedCount}
+            status={gitStatus.status}
+          />
+        )}
+        <button
+          className="menu-item fixed-menubar-btn"
+          onClick={toggleView}
+          title={getCurrentViewMode()}
+        >
+          {getCurrentViewMode()}
+        </button>
+        <button
+          className="menu-item fixed-menubar-btn"
+          onClick={() => {
+            trackFeature('undo', 'use');
+            handleUndo(historyIndex, documentHistory, setHistoryIndex, setEditorContent, cursorPositionRef);
+          }}
+          disabled={historyIndex <= 0}
+          title={t('menu.undo')}
+        >
+          <FaUndo /> &nbsp; {t('menu.undo')}
+        </button>
+        <button
+          className="menu-item fixed-menubar-btn"
+          onClick={() => {
+            trackFeature('redo', 'use');
+            handleRedo(historyIndex, documentHistory, setHistoryIndex, setEditorContent, cursorPositionRef);
+          }}
+          disabled={historyIndex >= documentHistory.length - 1}
+          title={t('menu.redo')}
+        >
+          <FaRedo /> &nbsp; {t('menu.redo')}
+        </button>
+        <div className="dropdown-container">
+          <button
+            className="menu-item fixed-menubar-btn compact"
+            onClick={() => {
+              cacheSelection();
+              closeAllDropdowns();
+              setShowEasyNotesSidebar(false);
+              updateConnectedProviders();
+              trackFeature('export', 'open');
+              setShowExportModal(true);
+            }}
+            title={t('menu.exports')}
+          >
+            <FaDownload /> &nbsp; {t('menu.exports')}
+          </button>
+        </div>
+        <div className="dropdown-container">
+          <button
+            className="menu-item fixed-menubar-btn support-btn"
+            onClick={handleOpenStripeSupport}
+            title={`${t('menu.support')} ($5)`}
+          >
+            <FaHeart className="support-heart-icon" /> {t('menu.support')}
+          </button>
+        </div>
+        {sharedWorkspace}
       </div>
     </div>
   );

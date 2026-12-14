@@ -34,6 +34,38 @@ export function isWebEnvironment(): boolean {
 }
 
 /**
+ * Check if the app is running on a mobile/tablet web device.
+ * Always returns false inside Tauri desktop builds.
+ */
+export function isMobileDevice(breakpointPx = 768): boolean {
+  if (typeof window === 'undefined' || isTauriEnvironment()) {
+    return false;
+  }
+
+  // Clean up any legacy UI mode override so mobile devices always stay on mobile UI
+  try {
+    window.localStorage?.removeItem('easyeditor_ui_mode_override');
+  } catch {
+    // Ignore storage access errors
+  }
+
+  const width = window.innerWidth;
+  if (width <= breakpointPx) {
+    return true;
+  }
+
+  // Detect coarse-pointer tablets (e.g., iPad / Android tablet up to 1024px)
+  const isCoarsePointer =
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(pointer: coarse)').matches;
+  if (isCoarsePointer && width <= 1024) {
+    return true;
+  }
+
+  return false;
+}
+
+/**
  * Check if the app is running in development mode
  */
 export function isDevelopmentMode(): boolean {

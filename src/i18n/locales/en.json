@@ -61,7 +61,7 @@
     "decrypt_file_prompt": "Enter the password for the .sstp file.",
     "view_split": "Split View",
     "view_edit": "Edit Mode",
-    "view_preview": "Preview Mode",
+    "view_preview": "Read Mode",
     "toggled_view": "Toggled View",
     "file_operations_settings": "File operations & settings",
     "open_save": "Open & Save",

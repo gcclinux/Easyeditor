@@ -61,7 +61,7 @@
     "decrypt_file_prompt": "Digite a senha para o arquivo .sstp.",
     "view_split": "Dividida",
     "view_edit": "Edição",
-    "view_preview": "Visualização",
+    "view_preview": "Leitura",
     "toggled_view": "Visão Alternada",
     "file_operations_settings": "Operações de arquivo e configurações",
     "open_save": "Abrir e Salvar",

@@ -61,7 +61,7 @@
     "decrypt_file_prompt": "Introduce la contraseña del archivo .sstp.",
     "view_split": "Vista dividida",
     "view_edit": "Modo edición",
-    "view_preview": "Modo vista previa",
+    "view_preview": "Modo lectura",
     "toggled_view": "Vista alternada",
     "file_operations_settings": "Operaciones de archivo y configuración",
     "open_save": "Abrir y guardar",

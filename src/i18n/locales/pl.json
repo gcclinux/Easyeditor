@@ -61,7 +61,7 @@
     "decrypt_file_prompt": "Wprowadź hasło do pliku .sstp.",
     "view_split": "Widok Podzielony",
     "view_edit": "Tryb Edycji",
-    "view_preview": "Tryb Podglądu",
+    "view_preview": "Tryb Czytania",
     "toggled_view": "Przełącz Widok",
     "file_operations_settings": "Operacje na plikach i ustawienia",
     "open_save": "Otwórz i Zapisz",
