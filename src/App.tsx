@@ -1761,6 +1761,8 @@ const App = () => {
       setEditorContent(content);
       setCurrentFilePath(fullPath);
       setCurrentCloudNote(null); // Clear cloud note state when opening git file
+      setIsEditFull(false);
+      setIsPreviewFull(true);
 
       showToast(`Opened: ${filePath}`, 'success');
     } catch (error) {
@@ -2064,6 +2066,8 @@ const App = () => {
       const { handleTauriOpenFile } = await import('./tauriFileHandler');
       await handleTauriOpenFile(async (content: string, filePath?: string | null) => {
         setEditorContent(content);
+        setIsEditFull(false);
+        setIsPreviewFull(true);
         if (filePath) {
           setCurrentFilePath(filePath);
           setCurrentCloudNote(null);
@@ -2078,6 +2082,8 @@ const App = () => {
       handleOpenClick(
         async (content: string, filePath?: string | null) => {
           setEditorContent(content);
+          setIsEditFull(false);
+          setIsPreviewFull(true);
 
           if (filePath) {
             setCurrentFilePath(filePath);
@@ -2121,7 +2127,11 @@ const App = () => {
   const handleOpenEncrypted = () => {
     const showPrompt = (onSubmit: (password: string) => void) =>
       showPasswordPrompt(t('menu.decrypt_file_title'), t('menu.decrypt_file_prompt'), onSubmit);
-    decryptFile(setEditorContent, showPrompt, showToast);
+    decryptFile((content: string) => {
+      setEditorContent(content);
+      setIsEditFull(false);
+      setIsPreviewFull(true);
+    }, showPrompt, showToast);
   };
 
   const handleOpenSupport = async () => {
@@ -3350,6 +3360,8 @@ const App = () => {
               onNoteSelect={async (noteId: string, rawContent: string | Uint8Array, noteMetadata?: any) => {
                 const processContent = async (text: string) => {
                   setEditorContent(text);
+                  setIsEditFull(false);
+                  setIsPreviewFull(true);
 
                   // Clear current file path since we're opening a cloud note
                   setCurrentFilePath(null);

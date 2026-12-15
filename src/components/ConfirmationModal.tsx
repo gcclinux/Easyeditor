@@ -52,6 +52,7 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
       onClick={handleBackdropClick}
     >
       <div
+        className="confirmation-modal-card"
         style={{
           backgroundColor: 'var(--bg-dropdown)',
           border: '2px solid var(--border-secondary)',

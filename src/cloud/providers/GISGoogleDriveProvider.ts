@@ -44,6 +44,7 @@ export class GISGoogleDriveProvider implements CloudProvider {
   private scope: string = 'https://www.googleapis.com/auth/drive.file';
   private tokenClient: any = null;
   private isGISLoaded: boolean = false;
+  private refreshPromise: Promise<string> | null = null;
 
   constructor(clientId?: string, _apiKey?: string) {
     this.clientId = clientId || GOOGLE_DRIVE_CONFIG.CLIENT_ID;
@@ -222,6 +223,7 @@ export class GISGoogleDriveProvider implements CloudProvider {
             try {
               logger.log('About to save credentials...');
               await this.saveCredentials(result);
+              this.setNeedsRefresh(false);
               logger.log('Credentials saved successfully');
               resolve(result);
             } catch (error) {
@@ -260,7 +262,8 @@ export class GISGoogleDriveProvider implements CloudProvider {
     try {
       logger.log('Checking authentication status...');
 
-      // Check if we have valid stored credentials
+      // Stay connected until the user manually disconnects; expired access tokens
+      // are silently refreshed on demand via GIS in getValidAccessToken().
       const credentials = await cloudCredentialManager.getCredentials(this.name);
       logger.log('Credentials found:', !!credentials);
 
@@ -269,18 +272,7 @@ export class GISGoogleDriveProvider implements CloudProvider {
         return false;
       }
 
-      // Check if credentials are expired
-      if (credentials.expiresAt && credentials.expiresAt <= new Date()) {
-        logger.log('Credentials expired at:', credentials.expiresAt);
-        return false;
-      }
-
-      logger.log('Credentials valid, checking expiry...');
-
-      // For now, just check if we have a valid access token and it's not expired
-      // The API test was causing issues, so we'll trust the stored credentials
       if (credentials.accessToken && credentials.accessToken.length > 0) {
-        logger.log('Valid access token found, considering authenticated');
         return true;
       }
 
@@ -314,11 +306,13 @@ export class GISGoogleDriveProvider implements CloudProvider {
 
       // Remove stored credentials
       await cloudCredentialManager.removeCredentials(this.name);
+      this.setNeedsRefresh(false);
 
     } catch (error) {
       logger.error('Error during disconnect:', error);
       // Still remove credentials even if other operations fail
       await cloudCredentialManager.removeCredentials(this.name);
+      this.setNeedsRefresh(false);
     }
   }
 
@@ -562,7 +556,7 @@ export class GISGoogleDriveProvider implements CloudProvider {
   /**
    * Make API call to Google Drive API with enhanced error handling
    */
-  private async makeApiCall(endpoint: string, options: RequestInit = {}): Promise<any> {
+  private async makeApiCall(endpoint: string, options: RequestInit = {}, retriedAfter401 = false): Promise<any> {
     const baseUrl = 'https://www.googleapis.com';
     const url = endpoint.startsWith('http') ? endpoint : `${baseUrl}${endpoint}`;
 
@@ -577,6 +571,16 @@ export class GISGoogleDriveProvider implements CloudProvider {
     );
 
     if (!response.ok) {
+      if (response.status === 401 && !retriedAfter401) {
+        logger.log('Received 401 from Google Drive API, attempting silent token refresh...');
+        const newToken = await this.silentRefreshToken();
+        const updatedHeaders = {
+          ...(options.headers || {}),
+          'Authorization': `Bearer ${newToken}`,
+        };
+        return this.makeApiCall(endpoint, { ...options, headers: updatedHeaders }, true);
+      }
+
       const errorText = await response.text();
       const error = new Error(`API call failed: ${response.status} ${response.statusText} - ${errorText}`) as any;
       error.statusCode = response.status;
@@ -608,8 +612,84 @@ export class GISGoogleDriveProvider implements CloudProvider {
     }
   }
 
+  private setNeedsRefresh(needsRefresh: boolean): void {
+    try {
+      if (typeof window !== 'undefined') {
+        if (needsRefresh) {
+          window.localStorage?.setItem('easyeditor_googledrive_needs_refresh', 'true');
+        } else {
+          window.localStorage?.removeItem('easyeditor_googledrive_needs_refresh');
+        }
+        window.dispatchEvent(
+          new CustomEvent('cloud-provider-needs-refresh', {
+            detail: { provider: this.name, needsRefresh },
+          })
+        );
+      }
+    } catch {
+      // Ignore storage/event errors
+    }
+  }
+
   /**
-   * Get a valid access token
+   * Silently refresh the GIS access token without showing the consent screen.
+   * Falls back to account selection only if Google requires user interaction.
+   */
+  private async silentRefreshToken(): Promise<string> {
+    if (this.refreshPromise) {
+      return this.refreshPromise;
+    }
+
+    this.refreshPromise = (async () => {
+      await this.initializeTokenClient();
+
+      const requestWithPrompt = (prompt: string) =>
+        new Promise<string>((resolve, reject) => {
+          const timeoutId = setTimeout(() => {
+            reject(new Error('Google Drive token refresh timed out.'));
+          }, 15000);
+
+          this.tokenClient.callback = async (response: any) => {
+            clearTimeout(timeoutId);
+            if (response?.error || !response?.access_token) {
+              reject(new Error(response?.error_description || response?.error || 'Token refresh failed'));
+              return;
+            }
+            const expiresAt = new Date(Date.now() + (response.expires_in || 3600) * 1000);
+            await this.saveCredentials({
+              success: true,
+              accessToken: response.access_token,
+              expiresAt,
+            });
+            this.setNeedsRefresh(false);
+            resolve(response.access_token);
+          };
+
+          this.tokenClient.requestAccessToken({ prompt });
+        });
+
+      try {
+        return await requestWithPrompt('');
+      } catch (silentErr) {
+        logger.warn('Silent GIS refresh failed, falling back to interactive prompt:', silentErr);
+        try {
+          return await requestWithPrompt('select_account');
+        } catch (interactiveErr) {
+          this.setNeedsRefresh(true);
+          throw interactiveErr;
+        }
+      }
+    })();
+
+    try {
+      return await this.refreshPromise;
+    } finally {
+      this.refreshPromise = null;
+    }
+  }
+
+  /**
+   * Get a valid access token, refreshing silently if expired or expiring soon
    */
   private async getValidAccessToken(): Promise<string> {
     const credentials = await cloudCredentialManager.getCredentials(this.name);
@@ -618,9 +698,11 @@ export class GISGoogleDriveProvider implements CloudProvider {
       throw new Error('No credentials found. Please authenticate first.');
     }
 
-    // Check if token is expired
-    if (credentials.expiresAt && credentials.expiresAt <= new Date()) {
-      throw new Error('Access token expired. Please re-authenticate.');
+    // Refresh if expired or within 60 seconds of expiry
+    const refreshThreshold = new Date(Date.now() + 60_000);
+    if (credentials.expiresAt && credentials.expiresAt <= refreshThreshold) {
+      logger.log('Access token expired or expiring soon, refreshing...');
+      return await this.silentRefreshToken();
     }
 
     return credentials.accessToken;

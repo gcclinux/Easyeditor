@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { FaFolderOpen, FaCheckCircle, FaShieldAlt, FaInfoCircle, FaTimes, FaSave } from 'react-icons/fa';
 import { useLanguage } from '../i18n/LanguageContext';
-import { isTauriEnvironment } from '../utils/environment';
+import { isTauriEnvironment, isMobileDevice } from '../utils/environment';
 import useEscapeKey from '../utils/useEscapeKey';
 import './localLibraryConfigModal.css';
 
@@ -17,6 +17,7 @@ export default function LocalLibraryConfigModal({ isOpen, onClose, onSelectFolde
   const [isProcessing, setIsProcessing] = useState(false);
   const [libraryName, setLibraryName] = useState('');
   const isTauri = isTauriEnvironment();
+  const isUnsupportedMobile = !isTauri && isMobileDevice() && !('showDirectoryPicker' in window);
 
   useEffect(() => {
     if (isOpen) {
@@ -81,7 +82,26 @@ export default function LocalLibraryConfigModal({ isOpen, onClose, onSelectFolde
             />
           </div>
 
-          {!isTauri && (
+          {isUnsupportedMobile && (
+            <div style={{
+              background: 'rgba(245, 158, 11, 0.12)',
+              border: '1px solid rgba(245, 158, 11, 0.45)',
+              borderRadius: '8px',
+              padding: '12px 14px',
+              marginBottom: '16px',
+              display: 'flex',
+              gap: '10px',
+              alignItems: 'flex-start'
+            }}>
+              <FaInfoCircle style={{ color: '#f59e0b', marginTop: '2px', flexShrink: 0, fontSize: '16px' }} />
+              <div style={{ fontSize: '13px', color: '#fde68a', lineHeight: 1.5 }}>
+                <strong style={{ display: 'block', marginBottom: '2px', color: '#fef3c7' }}>Folder Picker Not Supported on Mobile</strong>
+                Android and iOS browsers do not support linking local folders (<code>showDirectoryPicker</code>). Use <strong>Google Drive</strong>, <strong>Dropbox</strong>, <strong>OneDrive</strong>, or <strong>Box</strong> on mobile instead.
+              </div>
+            </div>
+          )}
+
+          {!isTauri && !isUnsupportedMobile && (
             <div style={{
               background: 'rgba(59,130,246,0.08)',
               border: '1px solid rgba(59,130,246,0.3)',
@@ -136,7 +156,26 @@ export default function LocalLibraryConfigModal({ isOpen, onClose, onSelectFolde
             </div>
           )}
 
-          {!isTauri && (
+          {isUnsupportedMobile && (
+            <div style={{
+              background: 'rgba(245, 158, 11, 0.12)',
+              border: '1px solid rgba(245, 158, 11, 0.45)',
+              borderRadius: '8px',
+              padding: '12px 14px',
+              marginBottom: '16px',
+              display: 'flex',
+              gap: '10px',
+              alignItems: 'flex-start'
+            }}>
+              <FaInfoCircle style={{ color: '#f59e0b', marginTop: '2px', flexShrink: 0, fontSize: '16px' }} />
+              <div style={{ fontSize: '13px', color: '#fde68a', lineHeight: 1.5 }}>
+                <strong style={{ display: 'block', marginBottom: '2px', color: '#fef3c7' }}>Folder Picker Not Supported on Mobile</strong>
+                Android and iOS browsers do not support linking local folders (<code>showDirectoryPicker</code>). Use <strong>Google Drive</strong>, <strong>Dropbox</strong>, <strong>OneDrive</strong>, or <strong>Box</strong> on mobile instead.
+              </div>
+            </div>
+          )}
+
+          {!isTauri && !isUnsupportedMobile && (
             <div className="locallib-tauri-notice" style={{ borderColor: 'rgba(251,191,36,0.3)', background: 'rgba(251,191,36,0.06)' }}>
               <FaShieldAlt className="notice-icon" style={{ color: '#fbbf24' }} />
               <div>

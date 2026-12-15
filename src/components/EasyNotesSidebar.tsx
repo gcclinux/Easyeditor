@@ -74,6 +74,29 @@ const EasyNotesSidebar: React.FC<EasyNotesSidebarProps> = ({
   });
 
   // Enhanced loading states for specific operations
+  const [needsRefreshProviders, setNeedsRefreshProviders] = useState<Record<string, boolean>>(() => {
+    try {
+      return {
+        googledrive: window.localStorage?.getItem('easyeditor_googledrive_needs_refresh') === 'true',
+      };
+    } catch {
+      return {};
+    }
+  });
+
+  useEffect(() => {
+    const handleNeedsRefresh = (e: Event) => {
+      const detail = (e as CustomEvent<{ provider: string; needsRefresh: boolean }>).detail;
+      if (!detail?.provider) return;
+      setNeedsRefreshProviders(prev => ({
+        ...prev,
+        [detail.provider]: detail.needsRefresh,
+      }));
+    };
+    window.addEventListener('cloud-provider-needs-refresh', handleNeedsRefresh);
+    return () => window.removeEventListener('cloud-provider-needs-refresh', handleNeedsRefresh);
+  }, []);
+
   const [operationStates, setOperationStates] = useState<{
     connecting: Record<string, boolean>;
     disconnecting: Record<string, boolean>;
@@ -871,7 +894,7 @@ const EasyNotesSidebar: React.FC<EasyNotesSidebarProps> = ({
       }}
     >
       {/* Scrollable columns wrapper */}
-      <div style={{
+      <div className="easynotes-columns-wrapper" style={{
         display: 'flex',
         flexDirection: 'row',
         width: `${sidebarInnerWidth}px`,
@@ -880,7 +903,7 @@ const EasyNotesSidebar: React.FC<EasyNotesSidebarProps> = ({
         overflowY: 'hidden'
       }}>
         {/* ── COLUMN 1: Control panel — no note cards ── */}
-        <div style={{
+        <div className="easynotes-control-col" style={{
           width: `${CONTROL_COL_WIDTH}px`,
           minWidth: `${CONTROL_COL_WIDTH}px`,
           maxWidth: `${CONTROL_COL_WIDTH}px`,
@@ -1022,12 +1045,23 @@ const EasyNotesSidebar: React.FC<EasyNotesSidebarProps> = ({
                         )}
                       </div>
                       <button
-                        onClick={() => metadata.connected ? handleDisconnectProvider(providerName) : handleConnectProvider(providerName)}
+                        onClick={() =>
+                          metadata.connected && needsRefreshProviders[providerName]
+                            ? handleConnectProvider(providerName)
+                            : metadata.connected
+                              ? handleDisconnectProvider(providerName)
+                              : handleConnectProvider(providerName)
+                        }
                         disabled={operationStates.connecting[providerName] || operationStates.disconnecting[providerName] || operationStates.authenticating[providerName]}
                         style={{
                           padding: '4px 8px',
                           fontSize: '12px',
-                          backgroundColor: metadata.connected ? 'var(--bg-error)' : 'var(--bg-success)',
+                          backgroundColor:
+                            metadata.connected && needsRefreshProviders[providerName]
+                              ? '#d97706'
+                              : metadata.connected
+                                ? 'var(--bg-error)'
+                                : 'var(--bg-success)',
                           color: 'white',
                           border: 'none',
                           borderRadius: '4px',
@@ -1047,7 +1081,8 @@ const EasyNotesSidebar: React.FC<EasyNotesSidebarProps> = ({
                         {operationStates.connecting[providerName] ? 'Connecting...' :
                           operationStates.authenticating[providerName] ? 'Authenticating...' :
                             operationStates.disconnecting[providerName] ? 'Disconnecting...' :
-                              metadata.connected ? 'Disconnect' : 'Connect'}
+                              metadata.connected && needsRefreshProviders[providerName] ? 'Refresh Connection' :
+                                metadata.connected ? 'Disconnect' : 'Connect'}
                       </button>
                     </div>
                   ))}
@@ -1448,6 +1483,7 @@ const EasyNotesSidebar: React.FC<EasyNotesSidebarProps> = ({
           return (
             <div
               key={`note-col-${noteColIdx}`}
+              className="easynotes-note-col"
               style={{
                 width: `${NOTE_COL_WIDTH}px`,
                 minWidth: `${NOTE_COL_WIDTH}px`,
