@@ -7,6 +7,16 @@
   "display": "standalone",
   "background_color": "#1e1e2e",
   "theme_color": "#1e1e2e",
+  "file_handlers": [
+    {
+      "action": "/",
+      "accept": {
+        "text/markdown": [".md", ".markdown", ".mdown", ".mkd"],
+        "text/x-markdown": [".md", ".markdown", ".mdown", ".mkd"],
+        "text/plain": [".txt"]
+      }
+    }
+  ],
   "icons": [
     {
       "src": "/128x128.png",

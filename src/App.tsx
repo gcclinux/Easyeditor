@@ -253,6 +253,90 @@ const App = () => {
     }
   }, [isMobile, isEditFull, isPreviewFull]);
 
+  // Accept incoming Markdown files from PWA launchQueue (Android file manager / OS file handler)
+  // and global drag-and-drop delivery
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const openIncomingFile = async (file: File, handle?: any) => {
+      try {
+        const text = await file.text();
+        setEditorContent(text);
+        setCurrentFilePath(file.name || 'Opened.md');
+        setCurrentCloudNote(null);
+        setIsEditFull(false);
+        setIsPreviewFull(true);
+        if (handle && typeof handle.createWritable === 'function') {
+          try {
+            const { setCurrentFileHandle } = await import('./insertSave.ts');
+            setCurrentFileHandle(handle);
+          } catch {
+            // Optional write-back handle
+          }
+        }
+        showToast(`Opened: ${file.name || 'Markdown file'}`, 'success');
+      } catch (err) {
+        console.error('[App] Failed to read incoming file:', err);
+        showToast('Failed to open incoming file', 'error');
+      }
+    };
+
+    const win = window as any;
+    if (win.launchQueue && typeof win.launchQueue.setConsumer === 'function') {
+      win.launchQueue.setConsumer(async (launchParams: any) => {
+        const entries = launchParams?.files;
+        if (!Array.isArray(entries) || entries.length === 0) return;
+        const first = entries[0];
+        if (first && typeof first.getFile === 'function') {
+          const file = await first.getFile();
+          await openIncomingFile(file, first);
+        } else if (first instanceof File || (first && typeof first.text === 'function')) {
+          await openIncomingFile(first as File);
+        }
+      });
+    }
+
+    const handleDragOver = (e: DragEvent) => {
+      if (e.dataTransfer?.types?.includes('Files')) {
+        e.preventDefault();
+      }
+    };
+
+    const handleDrop = async (e: DragEvent) => {
+      const files = e.dataTransfer?.files;
+      if (!files || files.length === 0) return;
+      e.preventDefault();
+      const file = files[0];
+      const name = (file.name || '').toLowerCase();
+      const isSupported =
+        name.endsWith('.md') ||
+        name.endsWith('.markdown') ||
+        name.endsWith('.mdown') ||
+        name.endsWith('.mkd') ||
+        name.endsWith('.txt') ||
+        file.type.startsWith('text/');
+      if (!isSupported) return;
+
+      let handle: any = undefined;
+      try {
+        const item = e.dataTransfer?.items?.[0] as any;
+        if (item && typeof item.getAsFileSystemHandle === 'function') {
+          handle = await item.getAsFileSystemHandle();
+        }
+      } catch {
+        // Ignore optional handle lookup
+      }
+      await openIncomingFile(file, handle);
+    };
+
+    window.addEventListener('dragover', handleDragOver);
+    window.addEventListener('drop', handleDrop);
+    return () => {
+      window.removeEventListener('dragover', handleDragOver);
+      window.removeEventListener('drop', handleDrop);
+    };
+  }, []);
+
   const [passwordModalConfig, setPasswordModalConfig] = useState<{
     open: boolean;
     title: string;
